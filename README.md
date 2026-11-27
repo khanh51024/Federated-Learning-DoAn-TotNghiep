@@ -89,12 +89,12 @@ python scripts/make_mini_partition.py --clients 0,1 --out tmp/flower_mini
 
 # 2. Máy 1 (Server + Client 0): bật flower-superlink (9091-9093), flower-supernode client 0 và flwr run FedAvg (5 vòng)
 .\CHAY_FLOWER_DOC_LAP_MAY1.bat
-# Hoặc chạy FedProx (proximal_mu = 0,01): truyền --run-config "num-server-rounds=5 proximal-mu=0.01" khi gọi flwr run
+# Hoặc chạy FedProx (proximal_mu = 0,01): .\CHAY_FLOWER_DOC_LAP_MAY1.bat fedprox 5
 
 # 3. Máy 2 (Client 1 trên laptop 2): giải nén gói zip từ scripts/build_flower_deploy_package.py rồi chạy:
 .\CHAY_FLOWER_DOC_LAP_MAY2.bat <IP_LAN_MAY_1>
 ```
-Log JSONL từng vòng được ghi tại `artifacts/flower_deploy_logs/server_run_*.jsonl` và `client_XX_run_*.jsonl`.
+Log JSONL từng vòng được ghi tại `tmp/flower_deploy_logs/server_run_*.jsonl` và `tmp/flower_deploy_logs/client_XX_run_*.jsonl` (trên Máy 2 nằm trong thư mục `tmp/flower_deploy_logs/` của gói giải nén).
 
 ### Bước 6: Huấn luyện Smoke Cục Bộ (tùy chọn)
 ```powershell
