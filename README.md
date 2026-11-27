@@ -91,7 +91,7 @@ python scripts/make_mini_partition.py --clients 0,1 --out tmp/flower_mini
 .\CHAY_FLOWER_DOC_LAP_MAY1.bat
 # Hoặc chạy FedProx (proximal_mu = 0,01): .\CHAY_FLOWER_DOC_LAP_MAY1.bat fedprox 5
 
-# 3. Máy 2 (Client 1 trên laptop 2): giải nén gói zip từ scripts/build_flower_deploy_package.py rồi chạy:
+# 3. Máy 2 (Client 1 trên laptop 2 — gói tự chạy kèm sẵn Python 3.11 + flwr 1.36.0 + torch, không cần cài thêm): giải nén `tmp/flower_deploy_laptop2.zip` (tạo bởi `scripts/build_flower_deploy_package.py`) rồi chạy:
 .\CHAY_FLOWER_DOC_LAP_MAY2.bat <IP_LAN_MAY_1>
 ```
 Log JSONL từng vòng được ghi tại `tmp/flower_deploy_logs/server_run_*.jsonl` và `tmp/flower_deploy_logs/client_XX_run_*.jsonl` (trên Máy 2 nằm trong thư mục `tmp/flower_deploy_logs/` của gói giải nén).
