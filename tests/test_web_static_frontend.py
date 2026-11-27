@@ -873,3 +873,20 @@ def test_diagnosis_primary_card_and_validation_wording():
     ), "phải gọi tập đánh giá này là 'tập kiểm định' thay cho 'tập kiểm tra'"
     for hardcoded in ("0,9207", "0,9013", "0,4834", "0,9220", "0,9035", "0,4844", "seed 42"):
         assert hardcoded not in diagnosis, f"không viết cứng {hardcoded} trong diagnosis.js; phải đọc từ API"
+
+
+def test_frontend_dom_imports_complete():
+    dom_src = JS_BY_REL["core/dom.js"]
+    exports = set(re.findall(r"export (?:const|function|let|var) (\w+)", dom_src))
+    for rel, text in JS_BY_REL.items():
+        if rel == "core/dom.js":
+            continue
+        no_comments = re.sub(r"//.*?$|/\*.*?\*/", "", text, flags=re.M | re.S)
+        # Skip single/double quoted CSS strings such as "skeleton"
+        code_only = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'', "", no_comments)
+        used = {sym for sym in exports if re.search(rf"\b{sym}\b", code_only)}
+        local = set(re.findall(r"(?:function|const|let|var)\s+(\w+)", code_only))
+        match = re.search(r"import\s*\{([^}]+)\}\s*from\s*['\"][^'\"]*dom\.js['\"]", no_comments, re.S)
+        imported = {s.strip().split()[0] for s in match.group(1).split(",") if s.strip()} if match else set()
+        missing = sorted((used - imported - local) - {"skeleton"})
+        assert not missing, f"{rel}: sử dụng ký hiệu từ core/dom.js nhưng chưa import: {missing}"

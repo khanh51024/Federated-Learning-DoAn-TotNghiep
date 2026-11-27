@@ -3,7 +3,7 @@ import { mountDemoTrail, renderModelCompare } from "../core/demo-compare.js";
 import { getEvidence, getGallery, getModels, getSummary } from "../core/store.js";
 import { ApiError, isAbort, postForm } from "../core/api.js";
 import {
-  $$, MODEL_LABELS, MODEL_ORDER, NARROW_QUERY, SOURCE_GROUPS, byId, cropOf, diseaseOf, esc, fmtInt, fmtNum, fmtPct, fmtPctValue, formatApiError,
+  $$, MODEL_LABELS, MODEL_META, MODEL_ORDER, NARROW_QUERY, SOURCE_GROUPS, byId, cropOf, diseaseOf, esc, fmtInt, fmtNum, fmtPct, fmtPctValue, formatApiError,
   formatDiseaseName, isInt8, modelPill, notify, pillarOf, prefersReducedMotion, revealItems, setBar, setDisabled, setHtml,
   openOnWide, setText, toggleHidden,
 } from "../core/dom.js";
