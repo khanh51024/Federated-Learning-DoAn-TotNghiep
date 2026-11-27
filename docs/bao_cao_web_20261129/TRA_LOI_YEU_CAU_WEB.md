@@ -1,7 +1,7 @@
 # Trả lời "Yêu cầu tài liệu và thông số ứng dụng web cho báo cáo cuối"
 
 - **Ngày thực hiện / đo đạc:** `2026-11-27` và `2026-11-28` (lượt chạy thật Flower 2 laptop ở Mục 2.3 thực hiện lúc `00:04–00:16` ngày `2026-11-28` giờ VN / `2026-11-27T17:04–17:16Z`; hạn giao: trưa `29-11-2026`)
-- **Trạng thái tổng quát:** Mọi con số dưới đây đi kèm tệp nguồn trong `log/` hoặc ảnh chụp trong `anh/` và ngày đo tương ứng. Không hiển thị hay đánh giá trên tập kiểm thử; không mô tả `int8` nhanh hơn `fp32`; mọi IP, tên máy và đường dẫn cá nhân trong log đã được che (`<REPO_ROOT>`, `<USER_HOME>`, `<VM_HOME>`, `<VM_IP_REDACTED>`, `<LAN_IP_REDACTED>`). Các mục chưa thu đủ tệp phụ trợ hoặc không thực hiện được ghi rõ đúng nguyên trạng (`"chưa làm"` / `"không làm"` / `"chờ gộp từ Máy 2"`).
+- **Trạng thái tổng quát:** Mọi con số dưới đây đi kèm tệp nguồn trong `log/` hoặc ảnh chụp trong `anh/` và ngày đo tương ứng. Không hiển thị hay đánh giá trên tập kiểm thử; không mô tả `int8` nhanh hơn `fp32`; mọi IP, tên máy và đường dẫn cá nhân trong log đã được che (`<REPO_ROOT>`, `<USER_HOME>`, `<VM_HOME>`, `<VM_IP_REDACTED>`, `<LAN_IP_REDACTED>`). Các mục chưa chạy trên production hoặc không thực hiện được ghi rõ đúng nguyên trạng (`"chưa chạy thật"` / `"không làm"`).
 
 ---
 
@@ -163,31 +163,31 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
     - Chuỗi `recv_hash` / `send_hash` / `model_hash` khớp 100%, không lỗi gRPC; vòng FedAvg cho `model_hash = f134fd04…`, vòng FedProx (`μ = 0,01`) cho `model_hash = 8464e737…`.
 - **Kết quả lượt chạy thật trên 2 laptop qua Wi-Fi/LAN (`N4.4` — `log/flower_2laptop_lan/`, thực hiện `2026-11-28` lúc `00:04–00:16` giờ VN / `2026-11-27T17:04–17:16Z`):**
   - Thiết lập thực tế: `flwr 1.36.0`, `--insecure` qua Wi-Fi/LAN nội bộ; Máy 1 chạy `flower-superlink` (`0.0.0.0:9092–9093`) + `flower-supernode` Client `0` (`node_id = 908643358819995862`, `119` ảnh train); Máy 2 chạy từ gói portable `tmp/flower_deploy_laptop2.zip` kết nối tới Máy 1 với `flower-supernode` Client `1` (`node_id = 16554911047556334060`, `139` ảnh train). Đánh giá phía server trên `global_val.csv` (`114` ảnh `val`, `val_data_mode = "real"`, `0` ảnh test), `local_epochs = 1`, `seed = 42`.
-  - **Lượt 1 — FedAvg 5 vòng (`proximal_mu = 0,0`, `run_id = 13304694897496769632`, tổng `349,30 s`, nguồn `server_run_13304694897496769632.jsonl` & `client_00_run_13304694897496769632.jsonl`):**
-    - Tất cả `5/5` vòng nhận đủ `2/2` phản hồi từ cả `node_id` Máy 1 (`client_id = 0`, `119` ảnh) và `node_id` Máy 2 (`client_id = 1`, `139` ảnh), tổng `258` ảnh/vòng, `0` lỗi; mỗi client truyền nhận đúng **`6.275.944` byte tensor/chiều/vòng** (`bytes_down_total = 12.551.888`, `bytes_up_total = 12.551.888`; kích thước `.npy` trên dây gRPC `6.307.176` byte/chiều/node). Chuỗi `recv_hash` của Client `0` ở vòng `r` khớp 100% với `model_hash` vòng `r-1` của server.
+  - **Lượt 1 — FedAvg 5 vòng (`proximal_mu = 0,0`, `run_id = 13304694897496769632`, tổng `349,30 s`, nguồn `server_run_13304694897496769632.jsonl`, `client_00_run_13304694897496769632.jsonl` & `client_01_run_13304694897496769632.jsonl`):**
+    - Tất cả `5/5` vòng nhận đủ `2/2` phản hồi từ cả `node_id` Máy 1 (`client_id = 0`, `119` ảnh) và `node_id` Máy 2 (`client_id = 1`, `139` ảnh), tổng `258` ảnh/vòng, `0` lỗi; mỗi client truyền nhận đúng **`6.275.944` byte tensor/chiều/vòng** (`bytes_down_total = 12.551.888`, `bytes_up_total = 12.551.888`; kích thước `.npy` trên dây gRPC `6.307.176` byte/chiều/node). Chuỗi `recv_hash` của cả Client `0` lẫn Client `1` ở vòng `r` khớp 100% với `model_hash` vòng `r-1` của server.
 
-| Vòng | Thời gian vòng (`round_duration_s`) | Train cục bộ Client 0 (`s`) | `update_norm` Client 0 | `val_accuracy` (`114` ảnh) | `val_macro_f1` | `val_loss` | SHA-256 `model_hash` |
+| Vòng | Thời gian vòng (`round_duration_s`) | Train C0 / C1 (`s`) | `update_norm` C0 / C1 | `val_accuracy` (`114` ảnh) | `val_macro_f1` | `val_loss` | SHA-256 `model_hash` |
 |---:|---:|---:|---:|---:|---:|---:|---|
 | `0` | `0,0` | — | — | `0,0263` | `0,0014` | `3,6376` | `9cd8740f…` |
-| `1` | `78,516` (`fit 77,314`) | `6,301` | `2,3466` | `0,0263` | `0,0013` | `3,6376` | `b323330c…` |
-| `2` | `66,606` (`fit 65,359`) | `5,730` | `2,2420` | `0,0263` | `0,0013` | `3,6376` | `47eb6300…` |
-| `3` | `69,496` (`fit 68,271`) | `5,793` | `2,1425` | `0,0263` | `0,0013` | `3,6376` | `82f03852…` |
-| `4` | `66,111` (`fit 64,905`) | `6,090` | `2,0475` | `0,0263` | `0,0013` | `3,6376` | `65437de4…` |
-| `5` | `68,531` (`fit 67,308`) | `6,118` | `1,9574` | `0,0263` | `0,0013` | `3,6376` | `4a4cee0c…` |
+| `1` | `78,516` (`fit 77,314`) | `6,301` / `35,077` | `2,3466` / `2,9161` | `0,0263` | `0,0013` | `3,6376` | `b323330c…` |
+| `2` | `66,606` (`fit 65,359`) | `5,730` / `28,473` | `2,2420` / `2,7860` | `0,0263` | `0,0013` | `3,6376` | `47eb6300…` |
+| `3` | `69,496` (`fit 68,271`) | `5,793` / `30,640` | `2,1425` / `2,6619` | `0,0263` | `0,0013` | `3,6376` | `82f03852…` |
+| `4` | `66,111` (`fit 64,905`) | `6,090` / `28,107` | `2,0475` / `2,5437` | `0,0263` | `0,0013` | `3,6376` | `65437de4…` |
+| `5` | `68,531` (`fit 67,308`) | `6,118` / `29,848` | `1,9574` / `2,4310` | `0,0263` | `0,0013` | `3,6376` | `4a4cee0c…` |
 
-  - **Lượt 2 — FedProx 5 vòng (`proximal_mu = 0,01`, `run_id = 18246569550256757196`, tổng `346,37 s`, nguồn `server_run_18246569550256757196.jsonl` & `client_00_run_18246569550256757196.jsonl`):**
-    - Tất cả `5/5` vòng nhận đủ `2/2` phản hồi (`119 + 139 = 258` ảnh, `0` lỗi), dung lượng truyền nhận giữ nguyên **`6.275.944` byte tensor/chiều/client/vòng** (`12.551.888` B tổng/chiều). So với FedAvg, số hạng điều chuẩn gần $\frac{\mu}{2}\|w - w_g\|^2$ làm `send_hash` và `model_hash` phân kỳ ngay từ vòng 1 (`e0c67f90…` khác `b323330c…`).
+  - **Lượt 2 — FedProx 5 vòng (`proximal_mu = 0,01`, `run_id = 18246569550256757196`, tổng `346,37 s`, nguồn `server_run_18246569550256757196.jsonl`, `client_00_run_18246569550256757196.jsonl` & `client_01_run_18246569550256757196.jsonl`):**
+    - Tất cả `5/5` vòng nhận đủ `2/2` phản hồi (`119 + 139 = 258` ảnh, `0` lỗi), dung lượng truyền nhận giữ nguyên **`6.275.944` byte tensor/chiều/client/vòng** (`12.551.888` B tổng/chiều), `recv_hash` trên cả 2 máy khớp 100% `model_hash` vòng trước. So với FedAvg, số hạng điều chuẩn gần $\frac{\mu}{2}\|w - w_g\|^2$ làm `send_hash` của cả C0, C1 và `model_hash` phân kỳ ngay từ vòng 1 (`e0c67f90…` khác `b323330c…`; `send_hash` C1 vòng 1 `27913aa9…` khác `3496bd2d…`).
 
-| Vòng | Thời gian vòng (`round_duration_s`) | Train cục bộ Client 0 (`s`) | `update_norm` Client 0 | `val_accuracy` (`114` ảnh) | `val_macro_f1` | `val_loss` | SHA-256 `model_hash` |
+| Vòng | Thời gian vòng (`round_duration_s`) | Train C0 / C1 (`s`) | `update_norm` C0 / C1 | `val_accuracy` (`114` ảnh) | `val_macro_f1` | `val_loss` | SHA-256 `model_hash` |
 |---:|---:|---:|---:|---:|---:|---:|---|
 | `0` | `0,0` | — | — | `0,0263` | `0,0014` | `3,6376` | `9cd8740f…` |
-| `1` | `61,038` (`fit 59,827`) | `6,130` | `2,3466` | `0,0263` | `0,0013` | `3,6376` | `e0c67f90…` |
-| `2` | `67,744` (`fit 66,524`) | `5,887` | `2,2420` | `0,0263` | `0,0013` | `3,6376` | `7d122748…` |
-| `3` | `66,337` (`fit 65,114`) | `5,842` | `2,1426` | `0,0263` | `0,0013` | `3,6376` | `23cf0e1a…` |
-| `4` | `69,082` (`fit 67,872`) | `5,822` | `2,0475` | `0,0263` | `0,0013` | `3,6376` | `2f5049b6…` |
-| `5` | `82,125` (`fit 80,916`) | `6,042` | `1,9573` | `0,0263` | `0,0013` | `3,6376` | `d10f9d2b…` |
+| `1` | `61,038` (`fit 59,827`) | `6,130` / `28,058` | `2,3466` / `2,9161` | `0,0263` | `0,0013` | `3,6376` | `e0c67f90…` |
+| `2` | `67,744` (`fit 66,524`) | `5,887` / `29,078` | `2,2420` / `2,7860` | `0,0263` | `0,0013` | `3,6376` | `7d122748…` |
+| `3` | `66,337` (`fit 65,114`) | `5,842` / `29,208` | `2,1426` / `2,6619` | `0,0263` | `0,0013` | `3,6376` | `23cf0e1a…` |
+| `4` | `69,082` (`fit 67,872`) | `5,822` / `31,241` | `2,0475` / `2,5437` | `0,0263` | `0,0013` | `3,6376` | `2f5049b6…` |
+| `5` | `82,125` (`fit 80,916`) | `6,042` / `42,085` | `1,9573` / `2,4310` | `0,0263` | `0,0013` | `3,6376` | `d10f9d2b…` |
 
-  - **Ghi chú trung thực về phạm vi số liệu:** do mô hình `MobileNetV3-Small` khởi tạo ngẫu nhiên (`weights=None`, `38` lớp) với bộ mini `258` ảnh chia `α = 0,1`, `local_epochs = 1` trong `5` vòng ngắn, độ chính xác trên tập kiểm định mini (`114` ảnh) giữ ở `0,0263` (`3/114` mẫu đúng) dù trọng số thay đổi qua từng vòng (`model_hash` khác nhau mỗi vòng). Đã thu đủ log server và Client `0` (`server_run_*.jsonl`, `client_00_run_*.jsonl`) trong `log/flower_2laptop_lan/`; **còn thiếu 2 tệp log phía Client `1` (`client_01_run_13304694897496769632.jsonl`, `client_01_run_18246569550256757196.jsonl`) trên Máy 2 và ảnh chụp 2 laptop** *(chờ thành viên copy từ `tmp\flower_deploy_logs\` của Máy 2 vào `docs/bao_cao_web_20261129/log/flower_2laptop_lan/` và ảnh vào `docs/bao_cao_web_20261129/anh/`)*.
+  - **Ghi chú trung thực về phạm vi số liệu & tính độc lập 2 máy:** thời gian huấn luyện cục bộ trên Máy 2 (`28,1–42,1 s` cho `139` ảnh) chậm hơn rõ rệt so với Máy 1 (`5,7–6,3 s` cho `119` ảnh), xác nhận quá trình huấn luyện chạy thật trên hai phần cứng khác nhau qua mạng LAN. Do `MobileNetV3-Small` khởi tạo ngẫu nhiên (`weights=None`, `38` lớp) với bộ mini `258` ảnh chia `α = 0,1`, `local_epochs = 1` trong `5` vòng ngắn, độ chính xác trên tập kiểm định mini (`114` ảnh) giữ ở `0,0263` (`3/114` mẫu đúng) dù trọng số thay đổi thật qua từng vòng (`model_hash` khác nhau mỗi vòng). Đã thu và gộp đủ toàn bộ `6` tệp log (`server_run_*`, `client_00_run_*`, `client_01_run_*`) trong `log/flower_2laptop_lan/`. *(Còn ảnh chụp 2 laptop ngoài thực địa do thành viên bổ sung thêm vào `anh/` nếu cần.)*
 
 ---
 
@@ -291,7 +291,7 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 | Giao diện Trình duyệt | `Chart.js`, `onnxruntime-web`, `Lucide boxes` | `4.4.1`, `1.20.1`, `1.59.0` | `MIT` (`Chart.js`, `onnxruntime-web`), `ISC` (`Lucide`) |
 
 - **Hạn chế đã biết & việc chưa hoàn tất của phần web:**
-  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** đã hoàn thành chạy thật cả 2 lượt 5 vòng `FedAvg` (`run_id = 13304694897496769632`) và 5 vòng `FedProx` (`run_id = 18246569550256757196`) giữa 2 laptop qua Wi-Fi/LAN và đã lưu log server + Client `0` trong `log/flower_2laptop_lan/`; hiện còn chờ gộp 2 tệp log Client `1` (`client_01_run_*.jsonl`) từ Máy 2 và ảnh chụp 2 máy vào bộ bàn giao.
+  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** đã hoàn thành chạy thật cả 2 lượt 5 vòng `FedAvg` (`run_id = 13304694897496769632`) và 5 vòng `FedProx` (`run_id = 18246569550256757196`) giữa 2 laptop qua Wi-Fi/LAN và đã gộp đủ `6` tệp log (`server_run_*`, `client_00_run_*`, `client_01_run_*`) vào `log/flower_2laptop_lan/` (chỉ còn ảnh chụp 2 máy ngoài thực địa nếu muốn bổ sung vào `anh/`).
   2. **Trang Cộng đồng trên production:** đang ở `version 0`, phiên đóng (`"chưa chạy thật"` với người dùng ngoài, mới đo payload qua `e2e_community.py`).
   3. **Chưa có bộ phát hiện ngoài miền (OOD detector) riêng:** ảnh ngoài danh mục 38 lớp hoặc không phải lá vẫn được gán vào lớp gần nhất và chỉ có cờ `"is_uncertain"` dựa trên ngưỡng xác suất/margin.
   4. **Chữ tĩnh ở thẻ giới thiệu đầu trang `index.html`:** dòng mô tả ngắn ở thẻ #1 phía đầu trang Chẩn đoán (`"Cả ba cùng xoay quanh FedAvg..."` / `"9 mô hình của đề tài, cùng một tập kiểm tra"`) vẫn còn câu chữ tổng quan cũ ở HTML tĩnh (khác với thẻ kết quả chính `#diag-primary` và bảng chi tiết đã đổi sang `SCAFFOLD` và `tập kiểm định`).
