@@ -11,6 +11,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import threading
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,17 @@ _HEX64 = frozenset("0123456789abcdef")
 
 def _is_sha256(value: Any) -> bool:
     return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX64
+
+
+def _partition_alpha(partition: str | None) -> float | None:
+    """Rút giá trị alpha từ tên chia dữ liệu kiểu `label_alpha_0_1` -> 0.1."""
+    if not partition:
+        return None
+    match = re.search(r"alpha_(\d+)(?:_(\d+))?", partition)
+    if not match:
+        return None
+    whole, frac = match.group(1), match.group(2)
+    return float(f"{whole}.{frac}" if frac is not None else whole)
 
 
 # Băm lại ~60 MB mỗi lần suy luận là phần tốn nhất của một request. File lớn (checkpoint) được nhớ hash theo
@@ -180,6 +192,18 @@ def load_evidence(root: Path = STORE) -> dict[str, Any]:
         for spec in specs:
             source = sources[spec["dir"]]
             checkpoint_sha = manifests[spec["dir"]]["files"][spec["file"]]["sha256"]
+            metrics = dict(by_name[spec["display_name"]])
+            metrics_rel = Path(spec["file"]).with_name("validation_metrics.json").as_posix()
+            if metrics_rel in manifests[spec["dir"]]["files"]:
+                raw_metrics = json.loads((root / spec["dir"] / metrics_rel).read_text(encoding="utf-8"))
+                overall = (raw_metrics.get("validation") or {}).get("overall")
+                if isinstance(overall, dict) and "top1_accuracy" in overall and "macro_f1_supported" in overall:
+                    metrics["overall"] = {
+                        "count": int(overall["count"]),
+                        "top1_accuracy": float(overall["top1_accuracy"]),
+                        "macro_f1_supported": float(overall["macro_f1_supported"]),
+                        "crop_accuracy": float(overall["crop_accuracy"]),
+                    }
             item = {
                 "model_id": spec["model_id"],
                 "name": spec["display_name"],
@@ -189,7 +213,7 @@ def load_evidence(root: Path = STORE) -> dict[str, Any]:
                 "commit": source["commit"],
                 "checkpoint_sha256": checkpoint_sha,
                 "checkpoint_relative_path": f"{spec['dir']}/{spec['file']}",
-                "metrics": by_name[spec["display_name"]],
+                "metrics": metrics,
             }
             if spec["format"] == bundle.FORMAT_TORCHSCRIPT_INT8:
                 # Khóa chỉ có ở mục int8: mục fp32 giữ nguyên đúng các khóa cũ (các test hợp đồng so khớp tập khóa).
@@ -208,6 +232,8 @@ def load_evidence(root: Path = STORE) -> dict[str, Any]:
             "w0_fingerprint": w0,
             "w0_in_checkpoints": bool(metadata.get("w0_in_checkpoints", True)),
             "seed": seed,
+            "partition_scheme": partition,
+            "alpha": _partition_alpha(partition),
             "transform": "canonical_v1",
             "classes": classes,
             "validation_counts": counts,
@@ -404,6 +430,8 @@ def predict_published(image: Any, model_id: str, root: Path = STORE, temperature
         "release_manifest_sha256": evidence["release_manifest_sha256"],
         "validation_manifest_sha256": evidence["validation_manifest_sha256"],
         "seed": evidence["seed"],
+        "partition_scheme": evidence.get("partition_scheme"),
+        "alpha": evidence.get("alpha"),
         "metric_source": evidence["metrics_source"],
         "transform": evidence["transform"],
         "predicted_class": top3[0]["class"],

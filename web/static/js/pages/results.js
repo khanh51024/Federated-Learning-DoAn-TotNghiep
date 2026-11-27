@@ -66,7 +66,7 @@ function buildSummary() {
       <p class="field-hint mt-2" id="result-comparison-source"></p>
       <div class="viewer-comparison mt-3" id="result-key-comparison"></div>
       <p class="viewer-takeaway mt-3" id="result-takeaway" aria-live="polite"></p>
-      <p class="viewer-scope mt-2"><b class="scope-tag">Phạm vi</b> ${esc(scopeText(factsOf(summary)))} Mục 4.7 cho số khác vì là trung bình 3 hạt giống trên tập thử riêng, còn đây là một hạt giống trên tập kiểm tra. <a href="#ket-luan">Xem hạn chế ở chương 5</a></p>
+      <p class="viewer-scope mt-2"><b class="scope-tag">Phạm vi</b> ${esc(scopeText(factsOf(summary)))} Mục 4.7 cho số khác vì là trung bình 3 hạt giống trên tập thử riêng, còn đây là một hạt giống trên tập kiểm định. <a href="#ket-luan">Xem hạn chế ở chương 5</a></p>
     </section>
 
     <section class="panel mt-4" aria-labelledby="result-chart-title">
@@ -93,7 +93,7 @@ function buildSummary() {
           <tbody>${rows}</tbody>
         </table>
       </div>
-      <p class="field-hint mt-3"><b>Cách đọc:</b> “đúng” là tỉ lệ ảnh mà mô hình đoán đúng bệnh (Top-1). Macro-F1 là điểm trung bình công bằng giữa các nhóm (không bị nhóm nhiều ảnh lấn át), tính trên các nhóm có ảnh kiểm tra${covered ? `; PlantDoc chỉ phủ ${esc(covered)} nhóm` : ""}. Cách chia tập và các thuật ngữ nằm ở <a href="#du-lieu">chương 2</a> và <a href="#phuong-phap">chương 3</a>.</p>
+      <p class="field-hint mt-3"><b>Cách đọc:</b> “đúng” là tỉ lệ ảnh mà mô hình đoán đúng bệnh (Top-1). Macro-F1 là điểm trung bình công bằng giữa các nhóm (không bị nhóm nhiều ảnh lấn át), tính trên các nhóm có ảnh kiểm định${covered ? `; PlantDoc chỉ phủ ${esc(covered)} nhóm` : ""}. Cách chia tập và các thuật ngữ nằm ở <a href="#du-lieu">chương 2</a> và <a href="#phuong-phap">chương 3</a>.</p>
     </section>
     ${overallHtml(summary?.training)}
     ${seedsHtml(summary?.seeds)}
@@ -103,7 +103,7 @@ function buildSummary() {
       <div class="overview-detail-body">
       <h4 class="panel-title">Quá trình huấn luyện ${MODEL_LABELS.centralized}</h4>
       ${centralizedNoteHtml(summary?.training, byModel.centralized.metrics.plantdoc.top1_accuracy)}
-      <div class="chart-container mt-4"><canvas id="chart-central-history" aria-label="Độ chính xác và sai số trên tập kiểm tra của Centralized qua các epoch"></canvas></div>
+      <div class="chart-container mt-4"><canvas id="chart-central-history" aria-label="Độ chính xác và sai số trên tập kiểm định của Centralized qua các epoch"></canvas></div>
       <p class="field-hint mt-2">Lịch sử FedAvg có trong mục riêng bên dưới, trích từ checkpoint của vòng được chọn.</p>
       <div class="chart-container mt-4"><canvas id="chart-central-f1" aria-label="Macro-F1 của PlantDoc và PlantVillage qua các epoch của Centralized; điểm đánh dấu là epoch được chọn"></canvas></div>
       </div>
@@ -159,7 +159,7 @@ function buildSummary() {
     const central = byModel.centralized.metrics[source].top1_accuracy;
     const gain = (fed - Math.max(...values)) * 100;
     const name = sourceLabel(source);
-    byId("result-comparison-source").textContent = `${fmtInt(evidence.validation_counts[source])} ảnh ${name} trong tập kiểm tra · tỉ lệ dự đoán đúng (Top-1) · seed ${evidence.seed}`;
+    byId("result-comparison-source").textContent = `${fmtInt(evidence.validation_counts[source])} ảnh ${name} trong tập kiểm định · tỉ lệ dự đoán đúng (Top-1) · seed ${evidence.seed}`;
     byId("result-key-comparison").innerHTML = [
       ["local", "Local-only", `${fmtPct(Math.min(...values), 1)}–${fmtPct(Math.max(...values), 1)}`, "Mỗi client học riêng"],
       ["fedavg", "FedAvg", fmtPct(fed), "Học chung, giữ ảnh tại client"],
@@ -210,7 +210,7 @@ function buildSummary() {
                 return role ? `${MODEL_LABELS[id]} · ${role}` : MODEL_LABELS[id];
               },
               label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.parsed.y, 2)}%`,
-              footer: () => `Tập kiểm tra: ${groups.map(g => `${fmtInt(val[g.id])} ảnh ${g.label}`).join(" · ")}`,
+              footer: () => `Tập kiểm định: ${groups.map(g => `${fmtInt(val[g.id])} ảnh ${g.label}`).join(" · ")}`,
             },
           },
         },
@@ -221,16 +221,16 @@ function buildSummary() {
   const history = evidence.centralized_history || [];
   makeChartWhenVisible(byId("chart-central-history"), () => {
     const colors = pillarColors();
-    // gói train_v4 không đo sai số (loss) trên tập kiểm tra mỗi epoch: vẽ sai số huấn luyện thay vì bỏ trống hoặc vẽ số không có
+    // gói train_v4 không đo sai số (loss) trên tập kiểm định mỗi epoch: vẽ sai số huấn luyện thay vì bỏ trống hoặc vẽ số không có
     const hasValLoss = history.every(h => Number.isFinite(h.val_loss));
     const lossKey = hasValLoss ? "val_loss" : "train_loss";
-    const lossLabel = hasValLoss ? "Sai số (loss) trên tập kiểm tra" : "Sai số (loss) trên tập huấn luyện";
+    const lossLabel = hasValLoss ? "Sai số (loss) trên tập kiểm định" : "Sai số (loss) trên tập huấn luyện";
     return {
     type: "line",
     data: {
       labels: history.map(h => h.epoch),
       datasets: [
-        { label: "Độ chính xác trên tập kiểm tra (%)", data: history.map(h => +(h.val_accuracy * 100).toFixed(2)), borderColor: colors.centralized, backgroundColor: withAlpha(colors.centralized, 0.12), fill: true, tension: 0.25, pointRadius: 0, yAxisID: "y" },
+        { label: "Độ chính xác trên tập kiểm định (%)", data: history.map(h => +(h.val_accuracy * 100).toFixed(2)), borderColor: colors.centralized, backgroundColor: withAlpha(colors.centralized, 0.12), fill: true, tension: 0.25, pointRadius: 0, yAxisID: "y" },
         { label: lossLabel, data: history.map(h => +h[lossKey].toFixed(4)), borderColor: colors.danger, tension: 0.25, pointRadius: 0, yAxisID: "y1" },
       ],
     },
@@ -279,7 +279,7 @@ function buildPlantdoc() {
   const rows = pd.table.map(r => {
     const weak = r.fedavg_recall < (pd.weak_threshold ?? 0.5);
     return `<tr${weak ? ' class="row-weak"' : ""}>
-      <th scope="row">${esc(cropOf(r.class))} — ${esc(diseaseOf(r.class))}${r.low_support ? ' <span class="pill-flag" title="Ít ảnh kiểm tra nên tỉ lệ nhận đúng dao động mạnh">ít ảnh</span>' : ""}</th>
+      <th scope="row">${esc(cropOf(r.class))} — ${esc(diseaseOf(r.class))}${r.low_support ? ' <span class="pill-flag" title="Ít ảnh kiểm định nên tỉ lệ nhận đúng dao động mạnh">ít ảnh</span>' : ""}</th>
       <td class="mono">${fmtInt(r.support)}</td>
       <td>${recallBar(r.fedavg_recall, "fedavg")}</td>
       <td>${recallBar(r.centralized_recall, "centralized")}</td>
@@ -290,7 +290,7 @@ function buildPlantdoc() {
 
   root.innerHTML = `
     <section class="stat-tiles">
-      <article class="stat-tile"><b>${esc(pd.classes_covered)}</b><span>nhóm có ảnh PlantDoc trong tập kiểm tra</span></article>
+      <article class="stat-tile"><b>${esc(pd.classes_covered)}</b><span>nhóm có ảnh PlantDoc trong tập kiểm định</span></article>
       <article class="stat-tile warn"><b>${fmtInt(pd.weak_images)}</b><span>ảnh thuộc ${pd.weak_classes.length} nhóm mà FedAvg nhận đúng dưới ${fmtNum((pd.weak_threshold || 0.5) * 100, 0)}%</span></article>
       <article class="stat-tile"><b>${pd.fedavg_worse_in}/${pd.classes_compared}</b><span>nhóm FedAvg kém Centralized (tốt hơn ở ${pd.fedavg_better_in} nhóm)</span></article>
       ${gap ? `<article class="stat-tile"><b>${fmtNum(gap[MODEL_LABELS.fedavg].gap_pp, 1)} điểm</b><span>FedAvg giảm từ PlantVillage xuống PlantDoc (Centralized: ${fmtNum(gap[MODEL_LABELS.centralized].gap_pp, 1)})</span></article>` : ""}
@@ -305,7 +305,7 @@ function buildPlantdoc() {
 
     <section class="panel mt-4">
       <h5 class="panel-title">Tỉ lệ nhận đúng theo từng nhóm (ảnh ngoài đồng PlantDoc)</h5>
-      <p class="panel-desc">Chỉ các nhóm có ảnh PlantDoc trong tập kiểm tra. Hàng tô nền là nhóm FedAvg nhận đúng dưới ${fmtNum((pd.weak_threshold || 0.5) * 100, 0)}%. Cột “Chênh lệch miền” = tỉ lệ nhận đúng ở ảnh PlantVillage trừ tỉ lệ ở ảnh PlantDoc của FedAvg (điểm phần trăm).</p>
+      <p class="panel-desc">Chỉ các nhóm có ảnh PlantDoc trong tập kiểm định. Hàng tô nền là nhóm FedAvg nhận đúng dưới ${fmtNum((pd.weak_threshold || 0.5) * 100, 0)}%. Cột “Chênh lệch miền” = tỉ lệ nhận đúng ở ảnh PlantVillage trừ tỉ lệ ở ảnh PlantDoc của FedAvg (điểm phần trăm).</p>
       <div tabindex="0" role="group" aria-label="Bảng số liệu, cuộn được bằng phím mũi tên" class="table-responsive mt-3">
         <table class="data-table">
           <thead><tr><th scope="col">Nhóm</th><th scope="col">Số ảnh</th><th scope="col">FedAvg (%)</th><th scope="col">Centralized (%)</th><th scope="col">FedAvg trên ảnh trong phòng</th><th scope="col">Chênh lệch miền (PlantVillage − PlantDoc)</th></tr></thead>
@@ -396,7 +396,7 @@ function buildCalibration() {
           <h4 class="panel-title">Biểu đồ độ tin cậy</h4>
           <p class="panel-desc">Mỗi điểm là một khoảng độ tin cậy: trục ngang là độ tin cậy trung bình, trục dọc là tỉ lệ đúng thực tế. Đường nét đứt là hiệu chuẩn hoàn hảo; điểm dưới đường là tự tin quá mức.</p>
         </div>
-        <div class="segmented" role="radiogroup" aria-label="Nguồn ảnh kiểm tra">
+        <div class="segmented" role="radiogroup" aria-label="Nguồn ảnh kiểm định">
           ${[...groups].reverse().map((g, i) => `<button type="button" class="segmented-option${i === 0 ? " is-active" : ""}" role="radio" aria-checked="${i === 0}" data-cal="${esc(g.id)}">${esc(g.label)}</button>`).join("")}
         </div>
       </div>
@@ -493,7 +493,7 @@ function buildHoldout() {
       ${cells}
     </tr>`;
   }).join("");
-  const tableHead = `<tr><th scope="col">Mô hình</th>${groups.map(g => `<th scope="col">${esc(g.label)} · tập kiểm tra</th><th scope="col">${esc(g.label)} · tập giữ riêng</th>`).join("")}</tr>`;
+  const tableHead = `<tr><th scope="col">Mô hình</th>${groups.map(g => `<th scope="col">${esc(g.label)} · tập kiểm định</th><th scope="col">${esc(g.label)} · tập giữ riêng</th>`).join("")}</tr>`;
   const nComparisons = groups.length * 2 * ((val ? 1 : 0) + (test ? 1 : 0));
   const rows = renderRows(fp32Models().filter(id => pillarOf(id) !== "local")); // Centralized (kể cả bản SGD), FedAvg, SCAFFOLD nếu gói có
   const localIds = MODEL_ORDER.filter(id => id.startsWith("local_"));
@@ -505,8 +505,8 @@ function buildHoldout() {
   const pdTest = holdoutById.centralized?.plantdoc?.top1;
   const valVsTest = pdVal === undefined || pdTest === undefined || pdTest === null ? ""
     : pdTest >= pdVal
-      ? `Trên dữ liệu này con số ở tập giữ riêng không thấp hơn: PlantDoc Centralized đạt ${fmtPct(pdTest)} (tập kiểm tra: ${fmtPct(pdVal)}); tập giữ riêng chỉ có ${fmtInt(ho?.counts_by_source?.plantdoc)} ảnh PlantDoc nên khoảng tin cậy rộng.`
-      : `Con số ở tập giữ riêng thấp hơn (PlantDoc Centralized ${fmtPct(pdTest)} so với ${fmtPct(pdVal)} ở tập kiểm tra) — phù hợp với thiên lệch do chọn mô hình trên tập kiểm tra.`;
+      ? `Trên dữ liệu này con số ở tập giữ riêng không thấp hơn: PlantDoc Centralized đạt ${fmtPct(pdTest)} (tập kiểm định: ${fmtPct(pdVal)}); tập giữ riêng chỉ có ${fmtInt(ho?.counts_by_source?.plantdoc)} ảnh PlantDoc nên khoảng tin cậy rộng.`
+      : `Con số ở tập giữ riêng thấp hơn (PlantDoc Centralized ${fmtPct(pdTest)} so với ${fmtPct(pdVal)} ở tập kiểm định) — phù hợp với thiên lệch do chọn mô hình trên tập kiểm định.`;
   const pairs = (block, source) => block?.[source]?.pairs || {};
   const pairBlock = (title, block) => (block ? `
       <div class="pair-block">
@@ -532,7 +532,7 @@ function buildHoldout() {
     <p class="viewer-scope mt-2">Tập giữ riêng không dùng để chọn mô hình, nhưng chưa phải kiểm thử cuối được khóa trước${factsOf(summary)?.holdout_audited === false ? " và chưa nằm trong kiểm tra trùng ảnh" : ""} (định nghĩa ở <a href="#du-lieu">chương 2</a>).</p>
 
     <section class="panel mt-3">
-      <h4 class="panel-title">Tập kiểm tra và tập giữ riêng, kèm khoảng tin cậy 95%</h4>
+      <h4 class="panel-title">Tập kiểm định và tập giữ riêng, kèm khoảng tin cậy 95%</h4>
       <p class="panel-desc">Tỉ lệ dự đoán đúng, kèm khoảng tin cậy 95%. Khoảng càng rộng, kết quả càng dao động. Tập giữ riêng: ${groups.map(g => `${esc(g.label)} ${fmtInt(ho?.counts_by_source?.[g.id])} ảnh`).join(", ")}.</p>
       <div tabindex="0" role="group" aria-label="Bảng số liệu, cuộn được bằng phím mũi tên" class="table-responsive mt-3">
         <table class="data-table result-table">
@@ -556,8 +556,8 @@ function buildHoldout() {
     <section class="callout callout-warn">
       <b>Vì sao cần tập giữ riêng:</b>
       <ul>
-        <li>Phiên bản mô hình được chọn ${sel.value_kind === "macro_f1" ? "theo trung bình Macro-F1 của các nguồn ảnh" : "theo điểm Macro-F1 PlantDoc"} ngay trên <b>chính tập kiểm tra dùng để báo cáo</b>, nên con số ở đó có thể hơi đẹp hơn thực tế (số liệu về epoch được chọn ở <a href="#ket-luan">chương 5</a>).</li>
-        <li>Vì vậy đồ án chấm lại thêm trên ${fmtInt(ho?.count)} ảnh <b>giữ riêng</b>, không dùng để chọn mô hình nên không bị thiên lệch này. ${valVsTest} ${sel.fedavg?.available ? `FedAvg được chọn ở vòng ${fmtInt(sel.fedavg.chosen_epoch)}/${fmtInt(sel.fedavg.epochs)} theo cùng cách, nên số của nó ở tập kiểm tra cũng có thể hơi đẹp hơn.` : "Hiệu ứng chọn mô hình của FedAvg chưa được đo riêng."}</li>
+        <li>Phiên bản mô hình được chọn ${sel.value_kind === "macro_f1" ? "theo trung bình Macro-F1 của các nguồn ảnh" : "theo điểm Macro-F1 PlantDoc"} ngay trên <b>chính tập kiểm định dùng để báo cáo</b>, nên con số ở đó có thể hơi đẹp hơn thực tế (số liệu về epoch được chọn ở <a href="#ket-luan">chương 5</a>).</li>
+        <li>Vì vậy đồ án chấm lại thêm trên ${fmtInt(ho?.count)} ảnh <b>giữ riêng</b>, không dùng để chọn mô hình nên không bị thiên lệch này. ${valVsTest} ${sel.fedavg?.available ? `FedAvg được chọn ở vòng ${fmtInt(sel.fedavg.chosen_epoch)}/${fmtInt(sel.fedavg.epochs)} theo cùng cách, nên số của nó ở tập kiểm định cũng có thể hơi đẹp hơn.` : "Hiệu ứng chọn mô hình của FedAvg chưa được đo riêng."}</li>
         <li><b>Lưu ý:</b> ${factsOf(summary)?.holdout_audited === false ? "tập giữ riêng chưa nằm trong phép kiểm tra trùng ảnh; " : ""}một phần ảnh PlantVillage trong tập này có thể là ảnh chụp lại cùng lá với ảnh học (xem mục “Độ nhạy” bên dưới).</li>
       </ul>
     </section>` : ""}
@@ -571,10 +571,10 @@ function buildHoldout() {
       <ul class="mt-2">
         <li>“Khác biệt rõ” nghĩa là khoảng tin cậy không chứa 0; ưu tiên đọc khoảng tin cậy hơn giá trị p.</li>
         <li>Chưa hiệu chỉnh cho ${nComparisons} phép so sánh; theo Bonferroni, ngưỡng p là 0,05/${nComparisons} ≈ ${fmtNum(0.05 / nComparisons, 4)}.</li>
-        <li>“Local tốt nhất” được chọn theo tập kiểm tra, không theo tập giữ riêng.</li>
+        <li>“Local tốt nhất” được chọn theo tập kiểm định, không theo tập giữ riêng.</li>
       </ul>
       <p class="field-hint mt-2"><b>McNemar:</b> kiểm định hai mô hình trên cùng ảnh (giả định ảnh độc lập). <b>Bootstrap theo cụm:</b> ước lượng khoảng dao động khi nhiều ảnh cùng cảnh hoặc cùng lá.</p>
-      <div class="pair-grid mt-3">${pairBlock("Trên tập kiểm tra", val)}${pairBlock("Trên tập giữ riêng", test)}</div>
+      <div class="pair-grid mt-3">${pairBlock("Trên tập kiểm định", val)}${pairBlock("Trên tập giữ riêng", test)}</div>
     </div></details>` : ""}
 
     ${leaf ? `
@@ -650,7 +650,7 @@ async function buildConfusion() {
           ${cmGroups.map((g, i) => `<button type="button" class="segmented-option${i === 0 ? " is-active" : ""}" role="radio" aria-checked="${i === 0}" data-cm-source="${esc(g.id)}">${esc(g.label)}</button>`).join("")}
         </div>
         ${splits.length > 1 ? `<div class="segmented" role="radiogroup" aria-label="Tập đánh giá">
-          <button type="button" class="segmented-option is-active" role="radio" aria-checked="true" data-cm-split="val">Tập kiểm tra</button>
+          <button type="button" class="segmented-option is-active" role="radio" aria-checked="true" data-cm-split="val">Tập kiểm định</button>
           <button type="button" class="segmented-option" role="radio" aria-checked="false" data-cm-split="test">Tập giữ riêng</button>
         </div>` : ""}
       </div>
@@ -671,7 +671,7 @@ async function buildConfusion() {
     }
     const total = matrix.reduce((a, row) => a + row.reduce((x, y) => x + y, 0), 0);
     const correct = matrix.reduce((a, row, i) => a + row[i], 0);
-    byId("cm-summary").textContent = `${MODEL_LABELS[state.model]} · ${sourceLabel(state.source)} · ${state.split === "val" ? "tập kiểm tra" : "tập giữ riêng"}: ${fmtInt(correct)}/${fmtInt(total)} ảnh đúng (${fmtPct(total ? correct / total : 0)}).`;
+    byId("cm-summary").textContent = `${MODEL_LABELS[state.model]} · ${sourceLabel(state.source)} · ${state.split === "val" ? "tập kiểm định" : "tập giữ riêng"}: ${fmtInt(correct)}/${fmtInt(total)} ảnh đúng (${fmtPct(total ? correct / total : 0)}).`;
     byId("cm-wrap").innerHTML = confusionHtml(matrix, details.classes);
     attachCrosshair(byId("cm-wrap"));
     byId("cm-top").innerHTML = topConfusions(matrix, details.classes) || "<li>Không có nhầm lẫn.</li>";
@@ -713,7 +713,7 @@ async function buildErrors() {
 
   root.innerHTML = `
     <section class="panel">
-      <p class="panel-desc">Ảnh kiểm tra bị dự đoán sai dù mô hình báo xác suất từ ${fmtNum(floor, 0)}% trở lên. Phần lớn là ảnh PlantDoc chụp ngoài đồng, nơi xác suất dự đoán lệch xa nhất so với độ chính xác thực.</p>
+      <p class="panel-desc">Ảnh kiểm định bị dự đoán sai dù mô hình báo xác suất từ ${fmtNum(floor, 0)}% trở lên. Phần lớn là ảnh PlantDoc chụp ngoài đồng, nơi xác suất dự đoán lệch xa nhất so với độ chính xác thực.</p>
       <div class="stat-tiles mt-3">
         <article class="stat-tile"><b>${fmtInt(items.length)}</b><span>ảnh sai với xác suất ≥ ${fmtNum(floor, 0)}% (ít nhất một trong hai mô hình)</span></article>
         <article class="stat-tile warn"><b>${fmtPct(fieldCount / Math.max(items.length, 1), 0)}</b><span>là ảnh PlantDoc chụp ngoài đồng (${fmtInt(fieldCount)} ảnh)</span></article>

@@ -35,7 +35,6 @@ const state = {
   previewUrl: null,
   mode: "all",
   showLocals: false, // bảng gom nhóm: mở/thu năm hàng Local-only (mặc định thu về một dòng tóm tắt)
-  quickModel: "fedavg",
   filter: "all",
   galleryAll: false, // đang xem toàn bộ thư viện ảnh mẫu (mặc định chỉ 8 ảnh đầu)
   runId: 0,
@@ -52,6 +51,9 @@ const state = {
   runExplain: false, // yêu cầu đang chạy có kèm Grad-CAM không
   classes: [],
   shards: null,
+  evidence: null,
+  modelsByKey: new Map(),
+  primaryVariant: "fp32",
   gallery: [],
   pv: null, // kết quả cách nhận PlantVillage: null | {loading} | {data} | {error}
   community: null, // kết quả cách nhận cộng đồng, cùng dạng
@@ -167,8 +169,11 @@ function resetResults() {
   state.explanations.clear();
   state.timing = null;
   state.busy = false;
+  state.primaryVariant = "fp32";
   resetStage();
   byId("diag-result").classList.add("hidden");
+  byId("diag-primary").classList.add("hidden");
+  byId("diag-primary").innerHTML = "";
   byId("btn-print").classList.add("hidden");
   byId("diag-empty").classList.remove("hidden");
   byId("diag-progress-badge").classList.add("hidden");
@@ -186,14 +191,14 @@ function itemMeta(item) {
   const verified = state.showStats;
   const level = verified ? `<span class="level level-${esc(item.difficulty_key)}">${esc(levelText(item))}</span>` : "";
   const stats = verified
-    ? `<p class="field-hint">Trên ${fmtInt(item.class_val_count)} ảnh kiểm tra ${item.source === "plantdoc" ? "PlantDoc" : "PlantVillage"} của nhóm này,
+    ? `<p class="field-hint">Trên ${fmtInt(item.class_val_count)} ảnh kiểm định ${item.source === "plantdoc" ? "PlantDoc" : "PlantVillage"} của nhóm này,
       FedAvg nhận đúng ${fmtPctValue(item.recall_fedavg_pct, 0)}, Centralized ${fmtPctValue(item.recall_centralized_pct, 0)}.</p>`
     : '<p class="field-hint">Chưa có số liệu để xếp mức nhận đúng cho ảnh này.</p>';
   return `
     <div class="meta-chips">
       ${level}
       <span class="chip chip-static">${item.source === "plantdoc" ? "PlantDoc · ảnh ngoài đồng" : "PlantVillage"}</span>
-      <span class="chip chip-static">ảnh mẫu #${Number(item.id)}${verified ? " · thuộc tập kiểm tra" : " · chưa đối chiếu được"}</span>
+      <span class="chip chip-static">ảnh mẫu #${Number(item.id)}${verified ? " · thuộc tập kiểm định" : " · chưa đối chiếu được"}</span>
     </div>
     <p class="meta-label">${esc(formatDiseaseName(item.label))}</p>
     <details class="fold"><summary>Thống kê của nhóm ảnh</summary>${stats}<p class="field-hint">Dễ/Khó theo recall của lớp ở FedAvg, không phải độ khó đo riêng ảnh này.</p></details>`;
@@ -304,18 +309,60 @@ function rowHtml(modelId, expanded = false) {
     <td>${shardHtml}</td>`;
 }
 
+function fmtAlpha(alpha) {
+  if (alpha === null || alpha === undefined || Number.isNaN(Number(alpha))) return "";
+  const raw = String(alpha);
+  const digits = raw.includes(".") ? raw.split(".")[1].length : 1;
+  return fmtNum(alpha, digits);
+}
+
+function modelContextLabel(modelId, result = state.rows.get(modelId)) {
+  const apiModel = state.modelsByKey.get(modelId);
+  const ev = state.evidence;
+  const rawName = MODEL_LABELS[modelId] || apiModel?.display_name || modelId;
+  const formatRaw = result?.model_format || MODEL_META[modelId]?.format || apiModel?.format || "state_dict";
+  const formatLabel = formatRaw === "torchscript_int8" ? "int8" : "fp32";
+  const baseName = formatLabel === "int8" ? rawName.replace(/\s+int8$/i, "") : rawName;
+  const alphaVal = result?.alpha ?? apiModel?.alpha ?? ev?.alpha;
+  const seedVal = result?.seed ?? apiModel?.seed ?? ev?.seed;
+  const parts = [baseName];
+  const alphaText = fmtAlpha(alphaVal);
+  if (alphaText) parts.push(`α = ${alphaText}`);
+  if (seedVal !== null && seedVal !== undefined) parts.push(`seed ${Number(seedVal)}`);
+  parts.push(formatLabel);
+  return parts.join(" · ");
+}
+
+function validationSummaryText(modelId, result = state.rows.get(modelId)) {
+  const val = result?.model_validation || state.evidence?.models?.find(m => m.model_id === modelId)?.metrics;
+  const summary = state.modelsByKey.get(modelId)?.metrics_summary;
+  const count = val?.overall?.count ?? summary?.overall_count;
+  const overallAcc = val?.overall?.top1_accuracy ?? summary?.overall_top1;
+  const overallF1 = val?.overall?.macro_f1_supported ?? summary?.overall_macro_f1;
+  const pdF1 = val?.plantdoc?.macro_f1_supported ?? summary?.plantdoc_macro_f1;
+  const perSource = SOURCE_GROUPS.filter(g => val?.[g.id]).map(g => `${g.label} ${fmtPct(val[g.id].top1_accuracy)}`).join(" · ");
+  const parts = [];
+  if (overallAcc !== null && overallAcc !== undefined) {
+    const scope = count ? `${fmtInt(count)} ảnh` : "toàn bộ";
+    parts.push(`Tập kiểm định ${scope}: độ chính xác ${fmtNum(overallAcc, 4)} · macro-F1 ${fmtNum(overallF1, 4)}${pdF1 !== null && pdF1 !== undefined ? ` · macro-F1 PlantDoc ${fmtNum(pdF1, 4)}` : ""}`);
+  }
+  if (perSource) parts.push(perSource);
+  return parts.join(" · ");
+}
+
 function detailHtml(modelId) {
   const result = state.rows.get(modelId);
   if (!result || result.error) return "";
-  const val = result.model_validation;
+  const contextLabel = modelContextLabel(modelId, result);
+  const summaryText = validationSummaryText(modelId, result);
   return `<td colspan="4"><div class="detail-box">
       <b>Top 3 xác suất</b>
       <ol class="top3">${(result.top3 || []).map((t, i) => {
         const cal = result.calibrated?.top3?.[i];
         return `<li><span>${esc(formatDiseaseName(t.class))}</span><b class="mono">${fmtNum(t.confidence, 2)}%</b>${cal ? `<span class="mono text-muted">hiệu chuẩn ${fmtNum(cal.confidence, 1)}%</span>` : ""}</li>`;
       }).join("")}</ol>
-      <p class="field-hint">Độ chính xác công bố của mô hình này trên tập kiểm tra: ${SOURCE_GROUPS.filter(g => val?.[g.id]).map(g => `${esc(g.label)} ${fmtPct(val[g.id].top1_accuracy)}`).join(" · ")}.
-        ${result.calibrated ? `Số hiệu chuẩn chia logit cho T = ${fmtNum(result.calibrated.temperature, 2)}; thứ tự các nhóm không đổi.` : result.crop_restricted ? cropRestrictedHint(result.crop_restricted) : "Xác suất softmax chưa hiệu chuẩn."}</p>
+      <p class="field-hint"><b>${esc(contextLabel)}</b>${summaryText ? ` · ${esc(summaryText)}` : ""}${(result?.model_validation || state.evidence) ? " (trên tập kiểm định)" : ""}.</p>
+      <p class="field-hint">${result.calibrated ? `Số hiệu chuẩn chia logit cho T = ${fmtNum(result.calibrated.temperature, 2)}; thứ tự các nhóm không đổi.` : result.crop_restricted ? cropRestrictedHint(result.crop_restricted) : "Xác suất softmax chưa hiệu chuẩn."}</p>
       ${int8NoteHtml(modelId, result)}
     </div></td>`;
 }
@@ -328,11 +375,11 @@ function int8NoteHtml(modelId, result) {
   return `<p class="field-hint">${esc(note)}${parent ? ` Bản nén của ${esc(MODEL_LABELS[parent] || parent)}.` : ""} Dùng để minh họa nén mô hình: tệp nhỏ hơn khoảng 30%, tốc độ suy luận tương đương bản fp32. Không có Grad-CAM cho bản này.</p>`;
 }
 
-// Các cách huấn luyện của đồ án, theo thứ tự đọc: mức tham chiếu, phương pháp đề xuất, giải pháp non-IID, các nơi tự học riêng.
+// Các phương pháp được trình bày theo nhóm: tập trung, FedAvg, SCAFFOLD và học riêng.
 // Nhóm không có mô hình nào (gói cũ không có SCAFFOLD) tự ẩn; "other" gom id lạ để không mô hình nào biến mất khỏi bảng.
 const GROUPS = [
   { pillar: "centralized", title: "Centralized", sub: "Gom ảnh về một chỗ · mức tham chiếu" },
-  { pillar: "fedavg", title: "FedAvg · học phân tán", sub: "Phương pháp đề xuất · ảnh ở lại client" },
+  { pillar: "fedavg", title: "FedAvg · học phân tán", sub: "Mô hình đối chiếu · ảnh ở lại client" },
   { pillar: "scaffold", title: "SCAFFOLD · giải pháp non-IID", sub: "Học phân tán, sửa lệch giữa các client · chọn theo tập kiểm định" },
   { pillar: "local", title: "Local-only", sub: "Mỗi nơi tự học riêng, không chia sẻ trọng số" },
   { pillar: "other", title: "Mô hình khác", sub: "" },
@@ -407,8 +454,13 @@ function agreement(refId) {
   };
 }
 
+function primaryModel() {
+  // Máy chủ cũ chỉ hỗ trợ FedAvg và Local-only qua API từng cặp.
+  return state.allEndpoint !== false && MODEL_ORDER.includes("scaffold") ? "scaffold" : "fedavg";
+}
+
 function headlineHtml(trueClass) {
-  const ref = state.mode === "quick" && state.quickModel ? state.quickModel : "fedavg";
+  const ref = primaryModel();
   const result = state.rows.get(ref);
   if (!result || result.error) return "";
   const v = verdict(result, trueClass);
@@ -423,8 +475,10 @@ function headlineHtml(trueClass) {
   const agreeText = count => (agree.total > 1 ? `${count}/${agree.total} mô hình đồng ý` : "chỉ một mô hình");
   const truth = trueClass && v !== "correct"
     ? `<p class="headline-truth">Nhãn thật: <b>${esc(formatDiseaseName(trueClass))}</b></p>` : "";
+  const contextLabel = modelContextLabel(ref, result);
+  const summaryText = validationSummaryText(ref, result);
   return `<div class="diag-headline ${tone}">
-      <p class="summary-line">Kết quả chính, mô hình ${esc(MODEL_LABELS[ref])}${ref === "fedavg" ? " (học phân tán)" : ""}</p>
+      <p class="summary-line">Kết quả chính, mô hình ${esc(contextLabel)} (học phân tán)</p>
       <div class="verdict-grid">
         <div class="vg-cell"><span class="vg-label">Loại cây</span><b class="vg-value">${esc(cropOf(result.predicted_class))}</b><span class="vg-sub">${agreeText(agree.sameCrop)}</span></div>
         <div class="vg-cell"><span class="vg-label">Nhóm</span><b class="vg-value headline-name">${esc(diseaseOf(result.predicted_class))}${uncertain}</b><span class="vg-sub">${agreeText(agree.sameClass)}</span></div>
@@ -432,8 +486,50 @@ function headlineHtml(trueClass) {
       </div>
       <p class="headline-meta">${verdictText}</p>
       ${truth}
+      ${summaryText ? `<p class="field-hint">${esc(summaryText)}</p>` : ""}
       <p class="field-hint">Độ tin cậy của mô hình cho nhóm đã chọn; ảnh thực tế có thể sai khác dù xác suất cao.</p>
     </div>`;
+}
+
+function int8Sibling(baseId) {
+  return MODEL_ORDER.find(id => MODEL_META[id]?.fp32_of === baseId) || (MODEL_ORDER.includes(`${baseId}_int8`) ? `${baseId}_int8` : null);
+}
+
+function renderPrimary() {
+  const box = byId("diag-primary");
+  if (!box) return;
+  const baseId = primaryModel();
+  const int8Id = int8Sibling(baseId);
+  const hasInt8 = !!(int8Id && state.rows.get(int8Id) && !state.rows.get(int8Id).error);
+  const activeId = (state.primaryVariant === "int8" && hasInt8) ? int8Id : baseId;
+  const result = state.rows.get(activeId);
+  if (!result || result.error) {
+    toggleHidden(box, true);
+    return;
+  }
+  const trueClass = targetClass();
+  const metaLabel = modelContextLabel(activeId, result);
+  const summaryText = validationSummaryText(activeId, result);
+  const fp32Active = activeId === baseId ? " is-active" : "";
+  const int8Active = activeId === int8Id ? " is-active" : "";
+  const variantSwitch = hasInt8 ? `
+    <div class="segmented" role="radiogroup" aria-label="Định dạng mô hình chính">
+      <button type="button" class="segmented-option${fp32Active}" role="radio" aria-checked="${activeId === baseId}" data-primary-variant="fp32">fp32</button>
+      <button type="button" class="segmented-option${int8Active}" role="radio" aria-checked="${activeId === int8Id}" data-primary-variant="int8">int8</button>
+    </div>` : "";
+  const summaryLine = summaryText ? `<p class="field-hint mt-2">${esc(summaryText)}.</p>` : "";
+  box.innerHTML = `
+    <div class="diag-primary-head">
+      ${modelPill(activeId, metaLabel)}
+      ${variantSwitch}
+    </div>
+    ${headlineBlock(`Kết quả chính · ${esc(metaLabel)}`, result, trueClass)}
+    <h4 class="subhead mt-2">Ba nhóm có xác suất cao nhất</h4>
+    ${topListHtml(result.top3, pillarOf(activeId), result.calibrated)}
+    ${summaryLine}
+    ${int8NoteHtml(activeId, result)}`;
+  toggleHidden(box, false);
+  applyBars(box);
 }
 
 function summarize(modelIds) {
@@ -522,7 +618,7 @@ function explanation(results, trueClass) {
 
 // ───────── Chạy chẩn đoán ─────────
 function plannedModels() {
-  return state.mode === "all" ? MODEL_ORDER : ["centralized", state.quickModel];
+  return state.mode === "all" ? MODEL_ORDER : ["centralized", primaryModel()];
 }
 
 function timingHtml() {
@@ -552,16 +648,14 @@ function renderGradcam(models) {
 }
 
 /** Vẽ lại toàn bộ khối kết quả từ state (đổi chế độ xem / nhãn thật không cần gọi lại mô hình). */
-// ───────── Khung ảnh: ảnh gốc → vùng FedAvg dựa vào ─────────
+// ───────── Khung ảnh: ảnh gốc → Grad-CAM của mô hình chính ─────────
 // Vạch quét = đang xử lý; crossfade 320 ms sang Grad-CAM chỉ khi có kết quả thật (cần bật Grad-CAM).
-const STAGE_MODEL = "fedavg";
-
 function setStageView(view) {
   const stage = byId("selected-stage");
   if (!stage) return;
   const cam = view === "cam";
   stage.classList.toggle("is-cam", cam);
-  byId("stage-tag").textContent = cam ? `Grad-CAM của ${MODEL_LABELS.fedavg}: vùng ảnh ảnh hưởng tới nhóm nó đoán` : "";
+  byId("stage-tag").textContent = cam ? `Grad-CAM của ${MODEL_LABELS[primaryModel()]}: vùng ảnh ảnh hưởng tới nhóm nó đoán` : "";
   $$("[data-stage-view]").forEach(button => {
     const on = button.dataset.stageView === view;
     button.classList.toggle("is-active", on);
@@ -594,7 +688,8 @@ function setScanning(on) {
 }
 
 async function renderStage() {
-  const item = state.explanations.get(STAGE_MODEL);
+  const modelId = primaryModel();
+  const item = state.explanations.get(modelId);
   const views = byId("stage-views");
   if (!state.explain || !item?.image) {
     // Grad-CAM đang tắt hoặc chưa có ảnh: quay về ảnh gốc, không để lại ảnh vùng cũ
@@ -611,9 +706,9 @@ async function renderStage() {
     cam.src = item.image;
     try { await cam.decode(); } catch (_error) { /* ảnh vẫn hiển thị được */ }
     // ảnh khác đã được chọn / kết quả bị xóa / Grad-CAM bị tắt trong lúc giải mã: bỏ qua
-    if (stamp !== stageStamp || !state.explain || state.explanations.get(STAGE_MODEL)?.image !== item.image) return;
+    if (stamp !== stageStamp || !state.explain || primaryModel() !== modelId || state.explanations.get(modelId)?.image !== item.image) return;
   }
-  cam.alt = "Vùng ảnh FedAvg dựa vào để chẩn đoán (Grad-CAM)";
+  cam.alt = `Vùng ảnh ${MODEL_LABELS[modelId]} dựa vào để chẩn đoán (Grad-CAM)`;
   cam.removeAttribute("aria-hidden");
   views.classList.remove("hidden");
   // Chỉ tự chuyển sang "vùng mô hình nhìn" khi có ảnh mới/vừa bật lại; vẽ lại do đổi nhãn thật/chế độ xem thì giữ lựa chọn của người dùng.
@@ -663,6 +758,7 @@ function renderAll({ animate = false } = {}) {
   renderCropNote(models);
   renderGradcam(models);
   renderStage();
+  renderPrimary();
   renderLocal();
   renderPv();
   renderCommunity();
@@ -674,6 +770,7 @@ function startRun(models) {
   setScanning(true);
   byId("diag-empty").classList.add("hidden");
   byId("diag-result").classList.remove("hidden");
+  toggleHidden(byId("diag-primary"), true);
   // trên màn hình hẹp, kết quả nằm dưới khung chọn ảnh: cuộn tới để người dùng thấy ngay
   if (window.matchMedia(NARROW_QUERY).matches) {
     byId("diag-result").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
@@ -738,7 +835,7 @@ async function runAll(runId, controller, form) {
 /** Cách cũ (máy chủ chưa cập nhật): Centralized + từng mô hình, mỗi lần một yêu cầu; không có Grad-CAM. */
 async function runPairs(runId, controller, form) {
   const models = plannedModels();
-  const sources = state.mode === "all" ? ALL_SOURCES : [state.quickModel];
+  const sources = state.mode === "all" ? ALL_SOURCES : [primaryModel()];
   const badge = byId("diag-progress-badge");
   let done = 0;
   let failed = 0;
@@ -1129,7 +1226,7 @@ function renderModelCounts() {
   const count = pillar => ids.filter(id => pillarOf(id) === pillar).length;
   const parts = [
     [count("centralized"), "Centralized (gom ảnh về một chỗ, mức tham chiếu)"],
-    [count("fedavg"), "FedAvg (học phân tán, phương pháp đề xuất)"],
+    [count("fedavg"), "FedAvg (học phân tán, mô hình đối chiếu)"],
     [count("scaffold"), "SCAFFOLD (học phân tán, giải pháp cho dữ liệu lệch giữa các client)"],
     [count("local"), "Local-only (mỗi client tự học)"],
   ].filter(([n]) => n > 0).map(([n, text]) => `${n} ${text}`);
@@ -1154,12 +1251,13 @@ function renderBrief(evidence, summary) {
     setHtml(byId("brief-list-body"), [...crops.entries()].map(([crop, list]) =>
       `<p><b>${esc(crop)}</b>: ${list.map(cls => esc(diseaseOf(cls))).join("; ")}</p>`).join(""));
   }
-  const fed = evidence?.available ? (evidence.models || []).find(m => m.model_id === "fedavg")?.metrics : null;
-  if (fed) {
-    const present = SOURCE_GROUPS.filter(g => fed[g.id]);
-    setText(byId("brief-crop-title"), `Nhận đúng cây: ${present.map(g => `${fmtPct(fed[g.id].crop_accuracy, 1)} (${g.inline})`).join(", ")}`);
-    setText(byId("brief-crop-text"), `Đúng nhóm bệnh: ${present.map(g => `${fmtPct(fed[g.id].top1_accuracy, 1)} (${g.inline})`).join(", ")}.`);
-    const fullFrame = summary?.fullframe?.available ? summary.fullframe.splits?.val?.full_frame?.fedavg : null;
+  const modelId = primaryModel();
+  const metrics = evidence?.available ? (evidence.models || []).find(m => m.model_id === modelId)?.metrics : null;
+  if (metrics) {
+    const present = SOURCE_GROUPS.filter(g => metrics[g.id]);
+    setText(byId("brief-crop-title"), `${MODEL_LABELS[modelId]} nhận đúng cây: ${present.map(g => `${fmtPct(metrics[g.id].crop_accuracy, 1)} (${g.inline})`).join(", ")}`);
+    setText(byId("brief-crop-text"), `Đúng nhóm bệnh: ${present.map(g => `${fmtPct(metrics[g.id].top1_accuracy, 1)} (${g.inline})`).join(", ")}.`);
+    const fullFrame = summary?.fullframe?.available ? summary.fullframe.splits?.val?.full_frame?.[modelId] : null;
     setText(byId("brief-own-title"), "Ảnh ngoài bộ dữ liệu");
     setText(byId("brief-own-text"), `Nên dùng ảnh một lá chụp rõ${fullFrame !== null && fullFrame !== undefined ? ` (ảnh nhiều lá giảm còn khoảng ${fmtPct(fullFrame, 1)})` : ""}. Kết quả mang tính tham khảo.`);
   }
@@ -1172,11 +1270,18 @@ export function onShow() {
 
 export async function mount() {
   mountDemoTrail("chan-doan");
-  const [evidence, summary, gallery] = await Promise.all([
+  const [evidence, summary, gallery, modelsResp] = await Promise.all([
     getEvidence().catch(() => null),
     getSummary().catch(() => null),
     getGallery(),
+    getModels().catch(() => null),
   ]);
+  state.evidence = evidence;
+  state.modelsByKey = new Map();
+  for (const m of modelsResp?.models || []) {
+    if (m?.inference_key) state.modelsByKey.set(m.inference_key, m);
+    else if (m?.model_id) state.modelsByKey.set(m.model_id, m);
+  }
   state.classes = evidence?.classes || [];
   state.shards = summary?.shards?.available ? summary.shards : null;
   state.gallery = gallery.items || [];
@@ -1190,7 +1295,7 @@ export async function mount() {
     $$("#gallery-filters [data-filter='easy'], #gallery-filters [data-filter='medium'], #gallery-filters [data-filter='hard']")
       .forEach(chip => chip.classList.add("hidden"));
     const note = byId("gallery-note");
-    if (note) note.textContent = "Ảnh mẫu có nhãn thật; chưa đối chiếu được với tập kiểm tra nên không xếp độ khó.";
+    if (note) note.textContent = "Ảnh mẫu có nhãn thật; chưa đối chiếu được với tập kiểm định nên không xếp độ khó.";
   }
 
   const cropSelect = byId("inference-crop");
@@ -1274,6 +1379,15 @@ export async function mount() {
   });
   $$("[data-stage-view]").forEach(button => button.addEventListener("click", () => setStageView(button.dataset.stageView)));
   byId("btn-diagnose").addEventListener("click", run);
+  byId("diag-primary")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-primary-variant]");
+    if (!button) return;
+    const next = button.dataset.primaryVariant;
+    if (next && next !== state.primaryVariant) {
+      state.primaryVariant = next;
+      renderPrimary();
+    }
+  });
   bindDiagTabs();
 
   // bấm dòng kết quả (hoặc Enter/Space trên nút trong ô tên mô hình) để mở top-3

@@ -773,6 +773,8 @@ body[data-route="chan-doan"] .top-header { margin-bottom: var(--space-2); }
 #diag-brief .fold { margin: 2px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
 #diag-brief .fold > summary { padding: 0; min-height: 0; border: 0; background: none; color: var(--accent-emerald-strong); font-size: var(--fs-xs); font-weight: 600; }
 .diag-bar { padding: var(--space-3); }
+.diag-primary { padding: var(--space-3) var(--space-4); }
+.diag-primary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .diag-bar .selected-thumb { max-height: 96px; }
 .diag-bar .diag-controls { grid-template-columns: 96px minmax(0, 1fr); padding: 0; border: 0; background: none; gap: var(--space-3); }
 .diag-bar .selected-meta .fold { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }

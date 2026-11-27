@@ -32,7 +32,7 @@ goto :top
 :menu_a
 set BACK=menu_a
 cls
-echo ==================== A. 9 MỤC CỦA THẦY =====================
+echo ==================== A. 9 MỤC =====================
 echo  1. Gửi trọng số có bị sai không
 echo  2. So với học tập trung có lệch không
 echo  3. Phương pháp kiểm tra: cố tình làm sai xem có bắt được không
@@ -54,7 +54,7 @@ goto :dispatch
 :menu_b
 set BACK=menu_b
 cls
-echo =================== B. FILE WORD THEO NHIỆM VỤ ==============
+echo =================== B. WORD ==============
 echo  Đợt 1  1.1 Tập trung SGD và AdamW     1.2 Flower so với bản tự cài
 echo         1.3 Nhật ký từng vòng          1.4 Tập kiểm thử niêm phong
 echo  Đợt 2  2.1 Quét mức lệch, biểu đồ     2.2 Các dạng lệch đã chia

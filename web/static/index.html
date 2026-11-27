@@ -316,6 +316,8 @@
               </div>
             </div>
 
+            <div class="panel diag-primary hidden" id="diag-primary" role="region" aria-label="Kết quả mô hình chính"></div>
+
             <!-- Ba cách nhận diện ngang hàng: đều là cách chính của đồ án và đều dùng bản mô hình mới nhất -->
             <div class="subtabs diag-tabs" role="tablist" aria-label="Ba cách nhận diện ảnh lá">
               <button type="button" class="subtab is-active" role="tab" id="dtab-local" aria-selected="true" aria-controls="dpanel-local" data-diag-tab="local">Local only<span class="tab-badge" id="badge-local"></span></button>
@@ -358,7 +360,7 @@
               <h3 class="panel-title panel-title-sm" id="diag-all-title">Tổng hợp các mô hình của đồ án</h3>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-all-close">Đóng</button>
             </div>
-            <p class="panel-desc" id="diag-all-desc">Cùng một ảnh qua Centralized (gom ảnh về một chỗ, mức tham chiếu), FedAvg (học phân tán, phương pháp đề xuất) và Local-only (mỗi client tự học).</p>
+            <p class="panel-desc" id="diag-all-desc">Cùng một ảnh qua Centralized (gom ảnh về một chỗ, mức tham chiếu), FedAvg (học phân tán) và Local-only (mỗi client tự học).</p>
             <div id="diag-all-body">
               <div class="diag-summary mt-3" id="diag-summary" role="status" aria-live="polite"></div>
               <div class="callout mt-3 hidden" id="diag-explain" role="note"></div>

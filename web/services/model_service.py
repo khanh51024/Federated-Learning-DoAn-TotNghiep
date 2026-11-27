@@ -234,14 +234,28 @@ def bundle_gate() -> tuple[bool, List[str]]:
     return (not blocked), blocked
 
 
+def _bundle_partition_info() -> tuple[Optional[str], Optional[float]]:
+    try:
+        from src import bundle
+        from web.demo_evidence import _partition_alpha
+
+        scheme = bundle.load_manifest().get("partition_scheme")
+        return scheme, _partition_alpha(scheme)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return None, None
+
+
 def list_models() -> List[Dict[str, Any]]:
     """Danh sách model được phép hiển thị trên web (đã qua cổng), kèm nhãn ngữ cảnh."""
+    partition_scheme, alpha = _bundle_partition_info()
     out: List[Dict[str, Any]] = []
     for entry in registry_models().values():
         if entry.get("web_visible") is not True:
             continue
         metrics = entry.get("metrics") or {}
-        has_metrics = bool(metrics.get("plantdoc") or metrics.get("plantvillage"))
+        has_metrics = bool(metrics.get("plantdoc") or metrics.get("plantvillage") or metrics.get("overall"))
+        is_demo = entry.get("family") == reg.FAMILY_PUBLISHED_DEMO
+        model_format = entry.get("model_format") or ("state_dict" if is_demo else None)
         out.append({
             "model_id": entry["model_id"],
             "display_name": entry.get("display_name"),
@@ -252,11 +266,19 @@ def list_models() -> List[Dict[str, Any]]:
             "pipeline": entry.get("pipeline"),
             "dataset_id": entry.get("dataset_id"),
             "protocol_id": entry.get("protocol_id"),
+            "seed": entry.get("seed"),
+            "partition_scheme": partition_scheme if is_demo else None,
+            "alpha": alpha if is_demo else None,
+            "format": model_format,
             "checkpoint_status": entry.get("checkpoint_status"),
             "inference_test": (entry.get("inference_test") or {}).get("status"),
             "metrics_summary": {
                 "plantdoc_top1": (metrics.get("plantdoc") or {}).get("top1_accuracy"),
+                "plantdoc_macro_f1": (metrics.get("plantdoc") or {}).get("macro_f1_supported"),
                 "plantvillage_top1": (metrics.get("plantvillage") or {}).get("top1_accuracy"),
+                "overall_count": (metrics.get("overall") or {}).get("count"),
+                "overall_top1": (metrics.get("overall") or {}).get("top1_accuracy"),
+                "overall_macro_f1": (metrics.get("overall") or {}).get("macro_f1_supported"),
             } if has_metrics else None,
             "metrics_source": entry.get("metrics_source"),
         })

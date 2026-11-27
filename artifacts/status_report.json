@@ -139,7 +139,7 @@
   ],
   "gates": {
     "provenance": {
-      "generated_at": "2026-11-11T03:36:54",
+      "generated_at": "2026-11-27T17:43:21",
       "status": "unverified",
       "critical_issues": [
         "fedavg_checkpoint_missing",
@@ -151,13 +151,13 @@
       "source": "artifacts/artifact_provenance_validation.json"
     },
     "pre_demo_check": {
-      "generated_at": "2026-11-11T03:37:03",
+      "generated_at": "2026-11-27T17:43:32",
       "overall": "technical_demo_ready",
       "source": "artifacts/pre_demo_check.json"
     },
     "final_acceptance": {
-      "generated_at": "2026-11-11T03:46:22",
-      "code_fingerprint": "901d99ee73c624980116740e6833be29735aa0785691ec6d1a25e327e4e1f109",
+      "generated_at": "2026-11-27T17:52:52",
+      "code_fingerprint": "f04a042ebda0a87ecb89ae8368a87672d0fee7c4a375ab8bee566373db89bb03",
       "technical": "pass",
       "scientific": "blocked",
       "readiness_overall": "technical_demo_ready",
@@ -186,7 +186,7 @@
       "source": "artifacts/final_acceptance.json"
     },
     "network_artifact": {
-      "generated_at": "2026-11-11T03:37:00",
+      "generated_at": "2026-11-27T17:43:27",
       "ok": false,
       "require_real_clients": false,
       "source": "artifacts/network_artifact_validation.json"
@@ -240,7 +240,7 @@
       "id": "docs_clean",
       "title": "Dọn tài liệu mâu thuẫn",
       "status": "CHƯA",
-      "detail": "tài liệu ngoài danh mục: gốc=[] docs=['HUONG_DAN_DEMO_THU_CONG.md']",
+      "detail": "tài liệu ngoài danh mục: gốc=['YEU_CAU_THANH_VIEN_WEB_20261127 (1).md'] docs=['HUONG_DAN_DEMO_THU_CONG.md']",
       "unlock": []
     },
     {
@@ -275,7 +275,7 @@
       "id": "full_tests",
       "title": "Full tests pass trên mã nguồn hiện tại",
       "status": "XONG",
-      "detail": "technical_acceptance=pass lúc 2026-11-11T03:46:22 (gồm test mạng, 118 file test) với mã nguồn có dấu vân tay 901d99ee73c6; thay mã sau thời điểm này thì phải chạy lại",
+      "detail": "technical_acceptance=pass lúc 2026-11-27T17:52:52 (gồm test mạng, 119 file test) với mã nguồn có dấu vân tay f04a042ebda0; thay mã sau thời điểm này thì phải chạy lại",
       "unlock": []
     },
     {

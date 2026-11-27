@@ -857,3 +857,19 @@ def test_model_counts_are_not_hard_coded_and_calibration_is_not_claimed():
     assert 'id="diag-calibration-note"' in HTML and "renderCalibrationNote" in JS_BY_REL["pages/diagnosis.js"]
     results = JS_BY_REL["pages/results.js"]
     assert "function notReady(section)" in results and "section?.reason" in results, "mục bị giữ lại phải hiện lý do máy chủ ghi"
+
+
+def test_diagnosis_primary_card_and_validation_wording():
+    section = HTML[HTML.index('id="page-chan-doan"'):HTML.index('id="page-hoc-lien-ket"')]
+    assert 'id="diag-primary"' in section
+    assert _rule_bodies(".diag-primary") and _rule_bodies(".diag-primary-head")
+    diagnosis = JS_BY_REL["pages/diagnosis.js"]
+    for symbol in ("modelContextLabel", "validationSummaryText", "renderPrimary", "data-primary-variant", "getModels"):
+        assert symbol in diagnosis, f"diagnosis.js thiếu {symbol}"
+    combined = diagnosis + "\n" + JS_BY_REL["pages/results.js"]
+    assert not re.search(
+        r"trên tập kiểm tra|trong tập kiểm tra|ảnh kiểm tra|Tập kiểm tra|theo tập kiểm tra|chính tập kiểm tra|ở tập kiểm tra|\(tập kiểm tra|\? \"tập kiểm tra\"",
+        combined,
+    ), "phải gọi tập đánh giá này là 'tập kiểm định' thay cho 'tập kiểm tra'"
+    for hardcoded in ("0,9207", "0,9013", "0,4834", "0,9220", "0,9035", "0,4844", "seed 42"):
+        assert hardcoded not in diagnosis, f"không viết cứng {hardcoded} trong diagnosis.js; phải đọc từ API"
