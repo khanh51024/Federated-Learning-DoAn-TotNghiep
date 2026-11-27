@@ -46,7 +46,7 @@ function trustChips(summary) {
   }
   const lk = summary?.leakage;
   if (lk?.available) {
-    chips.push(`<div class="trust-chip ${lk.passed ? "ok" : "bad"}"><b>Kiểm tra trùng ảnh: ${lk.passed ? "đạt" : "KHÔNG đạt"}</b><span>${fmtInt(lk.overlap_total)} ảnh trùng giữa tập học và tập kiểm tra · đã kiểm ${fmtInt(lk.images_verified)} ảnh</span></div>`);
+    chips.push(`<div class="trust-chip ${lk.passed ? "ok" : "bad"}"><b>Kiểm tra trùng ảnh: ${lk.passed ? "đạt" : "KHÔNG đạt"}</b><span>${fmtInt(lk.overlap_total)} ảnh trùng giữa tập học và tập kiểm định · đã kiểm ${fmtInt(lk.images_verified)} ảnh</span></div>`);
   } else {
     chips.push(`<div class="trust-chip warn"><b>Chưa kiểm tra trùng ảnh</b><span>${esc(lk?.reason || "thiếu báo cáo")}</span></div>`);
   }
@@ -156,7 +156,7 @@ function identityHtml(identity, evidence, summary) {
     const rest = nonExact.length
       ? `; lệch: ${nonExact.map(esc).join(", ")} (${re.all_within_tolerance ? "trong dung sai, ≤ 1 ảnh đúng; nguyên nhân chưa chứng minh, có ảnh sát ngưỡng quyết định" : "VƯỢT dung sai của báo cáo"})`
       : "";
-    reNote = `Đã chấm lại trên máy này (${fmtInt(re.validation_count)} ảnh kiểm tra): ${main}; ${fmtInt(re.comparisons_exact)}/${fmtInt(re.comparisons_total)} số liệu khớp tuyệt đối${rest}.`;
+    reNote = `Đã chấm lại trên máy này (${fmtInt(re.validation_count)} ảnh kiểm định): ${main}; ${fmtInt(re.comparisons_exact)}/${fmtInt(re.comparisons_total)} số liệu khớp tuyệt đối${rest}.`;
   } else {
     reNote = `Số liệu là số công bố đã kiểm mã băm SHA-256. ${esc(re?.reason || "Chưa có báo cáo chấm lại cục bộ.")}`;
   }
@@ -168,7 +168,7 @@ function identityHtml(identity, evidence, summary) {
         <div><dt>Mức bằng chứng</dt><dd>${esc(EVIDENCE_LEVEL_TEXT[evidence?.evidence_level] || evidence?.evidence_level || "—")} <span class="code">(${esc(evidence?.evidence_level)})</span></dd></div>
         <div><dt>Protocol</dt><dd class="code">${esc(identity.protocol_id)}</dd></div>
         <div><dt>Mã băm manifest của release</dt><dd class="code" title="${esc(identity.release_manifest_sha256)}">${esc(shortHash(identity.release_manifest_sha256, 16))} ${copyButton(identity.release_manifest_sha256, "release manifest SHA-256")}</dd></div>
-        <div><dt>Mã băm manifest tập kiểm tra</dt><dd class="code" title="${esc(identity.validation_manifest_sha256)}">${esc(shortHash(identity.validation_manifest_sha256, 16))} ${copyButton(identity.validation_manifest_sha256, "validation manifest SHA-256")}</dd></div>
+        <div><dt>Mã băm manifest tập kiểm định</dt><dd class="code" title="${esc(identity.validation_manifest_sha256)}">${esc(shortHash(identity.validation_manifest_sha256, 16))} ${copyButton(identity.validation_manifest_sha256, "validation manifest SHA-256")}</dd></div>
         <div><dt>Seed · tiền xử lý</dt><dd class="code">${esc(identity.seed)} · ${esc(identity.transform)}</dd></div>
       </dl>
       <div tabindex="0" role="group" aria-label="Bảng số liệu, cuộn được bằng phím mũi tên" class="table-responsive mt-3">
@@ -220,7 +220,7 @@ function verificationHtml(summary) {
       <article class="verify-card ${re.main_models_exact ? "ok" : "warn"}">
         <h4>Đối chiếu kết quả suy luận</h4>
         <p class="verify-big">${re.main_models_exact ? "Khớp" : "Có lệch"}</p>
-        <p>Centralized và FedAvg ${re.main_models_exact ? "khớp số công bố" : "có lệch so với số công bố"} trên ${fmtInt(re.validation_count)} ảnh kiểm tra.</p>
+        <p>Centralized và FedAvg ${re.main_models_exact ? "khớp số công bố" : "có lệch so với số công bố"} trên ${fmtInt(re.validation_count)} ảnh kiểm định.</p>
         <details class="fold mt-3"><summary>Xem phạm vi đối chiếu</summary><p class="field-hint mt-2">${fmtInt(re.comparisons_exact)}/${fmtInt(re.comparisons_total)} phép so khớp tuyệt đối; chấm bằng CPU.</p><ul>${reLines}</ul></details>
       </article>` : `
       <article class="verify-card warn"><h4>Đối chiếu kết quả suy luận</h4><p>${esc(re?.reason || "Chưa có báo cáo.")}</p></article>`;
@@ -234,9 +234,9 @@ function verificationHtml(summary) {
         <ul>
           <li>${fmtInt(lk.images_verified)} ảnh được băm lại từng ảnh một; ${fmtInt(lk.hash_mismatch)} ảnh sai mã băm, ${fmtInt(lk.missing_files)} ảnh thiếu file.</li>
           <li>${lk.partitions_clean}/${lk.partitions_total} cách chia cho client đều là tập con của tập học, không nhóm ảnh nào bị chia cho nhiều client.</li>
-          <li>Ảnh học ${fmtInt(lk.counts.train)} · ảnh kiểm tra ${fmtInt(lk.counts.val)} · ảnh hiệu chuẩn ${fmtInt(lk.counts.calibration)}.</li>
+          <li>Ảnh học ${fmtInt(lk.counts.train)} · ảnh kiểm định ${fmtInt(lk.counts.val)} · ảnh hiệu chuẩn ${fmtInt(lk.counts.calibration)}.</li>
         </ul>
-        <p class="field-hint">Phạm vi: kiểm tra việc chia tập của bộ dữ liệu (tập học, tập kiểm tra, tập hiệu chuẩn). Việc từng mô hình đã học đúng tập này dựa vào mã băm ghi trong file mô hình, không phải chạy lại huấn luyện. Tập giữ riêng chưa nằm trong phép kiểm tra này.</p>
+        <p class="field-hint">Phạm vi: kiểm tra việc chia tập của bộ dữ liệu (tập học, tập kiểm định, tập hiệu chuẩn). Việc từng mô hình đã học đúng tập này dựa vào mã băm ghi trong file mô hình, không phải chạy lại huấn luyện. Tập giữ riêng chưa nằm trong phép kiểm tra này.</p>
         <p class="field-hint">${esc(lk.scope || "")}</p>
         </details>
       </article>` : `

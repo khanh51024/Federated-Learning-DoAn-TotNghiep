@@ -18,7 +18,7 @@ clientapp = "client_app:app"
 
 [tool.flwr.app.config]
 num-server-rounds = 5
-local-epochs = 1
+local-epochs = 2
 proximal-mu = 0.0
 min-fit-clients = 2
 min-available-clients = 2
@@ -30,5 +30,5 @@ require-real-data = true
 partition-dir = "tmp/flower_mini/partition"
 eval-dataset-root = "tmp/flower_mini/images_eval"
 log-dir = "tmp/flower_deploy_logs"
-pretrained-init = false
+pretrained-init = true
 project-root = ""

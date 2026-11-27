@@ -1,5 +1,5 @@
 // Nối ba trang demo: dải đầu trang, bảng và biểu đồ so sánh, cùng biểu đồ riêng của từng trang. Số kết quả đều đọc từ API.
-// Không vẽ độ chính xác của ba demo trên cùng một trục: Chẩn đoán và Cộng đồng chấm trên cùng tập kiểm tra, còn lần đo qua mạng chấm trên tập nhỏ của chính nó.
+// Không vẽ độ chính xác của ba demo trên cùng một trục: Chẩn đoán và Cộng đồng chấm trên cùng tập kiểm định, còn lần đo qua mạng chấm trên tập nhỏ của chính nó.
 import { getJson } from "./api.js";
 import { makeChart, pillarColors } from "./charts.js";
 import { byId, esc, fmtInt, fmtNum, isInt8, MODEL_LABELS, MODEL_ORDER, sourceLabel } from "./dom.js";
@@ -19,7 +19,7 @@ const compareRows = imageCount => [
   ["Học phần nào", "Không học, chỉ nhận diện", "Chỉ lớp cuối của FedAvg", "Cả mô hình, khởi tạo từ ImageNet"],
   ["Client gửi gì", "Không gửi trọng số", "Trọng số lớp cuối, số ảnh", "Trọng số cả mô hình, số ảnh, độ biến thiên"],
   ["Ảnh có rời máy không", "Có, ảnh được gửi lên máy chủ để nhận diện", "Không", "Không"],
-  ["Chấm trên ảnh nào", imageCount ? `${fmtInt(imageCount)} ảnh của tập kiểm tra` : "Tập kiểm tra của đề tài", "Cùng tập kiểm tra đó", "Tập nhỏ riêng của từng lần đo"],
+  ["Chấm trên ảnh nào", imageCount ? `${fmtInt(imageCount)} ảnh của tập kiểm định` : "Tập kiểm định của đề tài", "Cùng tập kiểm định đó", "Tập nhỏ riêng của từng lần đo"],
   ["Kết quả đi đâu", "Hiện ngay trên trang", "Thành phiên bản mới, dùng ở thẻ Cộng đồng của trang Chẩn đoán", "Chỉ làm bằng chứng hệ thống, không đưa lên web"],
 ];
 const COMMUNITY_METRICS = [
@@ -231,7 +231,7 @@ async function loadFacts() {
 function factText(id, data) {
   if (id === "chan-doan") {
     const count = data.evidence?.available ? (data.evidence.models || []).filter(model => !isInt8(model.model_id)).length : 0;
-    return count ? `${count} mô hình của đề tài, cùng một tập kiểm tra` : "chưa đọc được số";
+    return count ? `${count} mô hình của đề tài, cùng một tập kiểm định` : "chưa đọc được số";
   }
   if (id === "hoc-lien-ket") {
     if (!data.status || data.status.enabled === false) return "chưa đọc được số";
@@ -285,7 +285,7 @@ async function renderTrail(routeId) {
   const flowerBytes = (data.runs || []).map(run => run.client_upload_bytes).find(Boolean) || null;
   const openBefore = host.querySelector("details")?.open;
   host.innerHTML = `<nav class="demo-trail" aria-label="Ba trang demo">${steps}</nav>
-    <p class="field-hint mt-2">Cả ba cùng xoay quanh FedAvg. Trang Chẩn đoán dùng mô hình FedAvg đã học sẵn, trang Cộng đồng học tiếp lớp cuối của chính mô hình đó, còn trang Đo qua mạng chạy cùng thuật toán trên một lần học riêng để xem trọng số đi qua mạng thật. Mô hình của các lần đo không được đưa sang trang Chẩn đoán.</p>
+    <p class="field-hint mt-2">Trang Chẩn đoán lấy SCAFFOLD (học phân tán, sửa lệch giữa các client) làm kết quả chính và vẫn hiện các mô hình còn lại để so. Trang Cộng đồng học tiếp lớp cuối của mô hình FedAvg trong cùng gói, còn trang Đo qua mạng chạy FedAvg trên một lần học riêng để xem trọng số đi qua mạng thật. Mô hình của các lần đo không được đưa sang trang Chẩn đoán.</p>
     <details class="fold mt-2"${openBefore ? " open" : ""}><summary>So sánh ba demo</summary><div class="fold-body">${compareHtml(routeId, flowerBytes, data.status?.metrics?.count)}</div></details>`;
   if (flowerBytes) {
     const details = host.querySelector("details");

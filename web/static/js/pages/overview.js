@@ -132,7 +132,7 @@ export async function mount() {
   const sample = gallery.items?.find(item => item.id === 12) || gallery.items?.[0];
   if (sample) {
     byId("overview-leaf").innerHTML = `<img src="/static/samples/demo/${esc(encodeURIComponent(sample.file))}" width="${sample.width || 256}" height="${sample.height || 256}" alt="Ảnh mẫu: ${esc(formatDiseaseName(sample.label))}">
-      <figcaption><span class="eyebrow">Ảnh mẫu có nhãn</span><strong>${esc(formatDiseaseName(sample.label))}</strong><small>${esc(sample.source_name || sample.source)}${gallery.validation_membership?.status === "verified" ? " · tập kiểm tra" : ""}</small><a href="#chan-doan">Thử trên ảnh này →</a></figcaption>`;
+      <figcaption><span class="eyebrow">Ảnh mẫu có nhãn</span><strong>${esc(formatDiseaseName(sample.label))}</strong><small>${esc(sample.source_name || sample.source)}${gallery.validation_membership?.status === "verified" ? " · tập kiểm định" : ""}</small><a href="#chan-doan">Thử trên ảnh này →</a></figcaption>`;
     byId("overview-leaf").hidden = false;
     byId("overview-hero").classList.add("has-sample");
   }
@@ -167,7 +167,7 @@ export async function mount() {
 
     <div class="mt-5">${sectionHead("1.3", "Kết quả chính", { id: "headline-title" })}</div>
     <section class="overview-headline-results mt-3" aria-labelledby="headline-title">
-      <div class="overview-headline-intro"><span class="eyebrow">Trên tập kiểm tra PlantVillage</span><h4>FedAvg đạt <strong>${fmtPct(fed.plantvillage.top1_accuracy)}</strong></h4><p>${fmtInt(val.plantvillage)} ảnh · độ chính xác Top-1 (lựa chọn đầu tiên của mô hình đúng nhóm bệnh)</p></div>
+      <div class="overview-headline-intro"><span class="eyebrow">Trên tập kiểm định PlantVillage</span><h4>FedAvg đạt <strong>${fmtPct(fed.plantvillage.top1_accuracy)}</strong></h4><p>${fmtInt(val.plantvillage)} ảnh · độ chính xác Top-1 (lựa chọn đầu tiên của mô hình đúng nhóm bệnh)</p></div>
       <div class="overview-headline-compare"><span>Centralized</span><strong>${fmtPct(central.plantvillage.top1_accuracy)}</strong><small>Gom ảnh một nơi</small></div>
       <div class="overview-headline-compare"><span>Local-only</span><strong>${range(pvLocals)}</strong><small>Mỗi client học riêng</small></div>
     </section>

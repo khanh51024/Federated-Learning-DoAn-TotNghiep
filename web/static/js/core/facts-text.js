@@ -28,12 +28,12 @@ export function conditionsClause(facts) {
 
 /** Câu "Phạm vi" dưới các số chính ở Giới thiệu, Kết quả và Kết luận. */
 export function scopeText(facts) {
-  if (!facts) return "Tập kiểm tra cũng dùng để chọn mô hình, nên chưa phải độ chính xác ngoài thực địa.";
+  if (!facts) return "Tập kiểm định cũng dùng để chọn mô hình, nên chưa phải độ chính xác ngoài thực địa.";
   const n = facts.seeds_run?.length || 0;
   const head = n > 1 ? `Số liệu trang này là của hạt giống ${facts.seed_served} (đã chạy ${fmtInt(n)} hạt giống)` : "Kết quả từ một lần chạy";
   const alpha = alphaText(facts);
   const conditions = conditionsClause(facts);
-  return `${head}${alpha ? `, một mức lệch dữ liệu (${alpha})` : ""}; tập kiểm tra cũng dùng để chọn mô hình${conditions ? ` và ${conditions}` : ""}, nên chưa phải độ chính xác ngoài thực địa.`;
+  return `${head}${alpha ? `, một mức lệch dữ liệu (${alpha})` : ""}; tập kiểm định cũng dùng để chọn mô hình${conditions ? ` và ${conditions}` : ""}, nên chưa phải độ chính xác ngoài thực địa.`;
 }
 
 /** Nhóm nguồn nào ECE của FedAvg giảm / tăng sau hiệu chuẩn (summary.reeval); null khi báo cáo thiếu. Dùng cho mục 4.4 và hạn chế về xác suất. */

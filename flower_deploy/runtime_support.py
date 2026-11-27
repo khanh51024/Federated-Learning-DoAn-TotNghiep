@@ -18,6 +18,14 @@ def configure_stdio() -> None:
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
+def machine_id() -> str:
+    """8 ký tự đầu SHA-256 của tên máy: phân biệt máy trong log mà không lộ tên máy (cùng cách với src/federated/client_app.py)."""
+    import hashlib
+    import socket
+
+    return hashlib.sha256(socket.gethostname().encode()).hexdigest()[:8]
+
+
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 

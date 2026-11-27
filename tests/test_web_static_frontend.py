@@ -172,7 +172,7 @@ def test_cache_control_policy_is_a_pure_function_of_path_and_status():
 
 
 BANNED_VISIBLE_TERMS = {
-    r"Val accuracy": "dùng 'độ chính xác trên tập kiểm tra'",
+    r"Val accuracy": "dùng 'độ chính xác trên tập kiểm định'",
     r"Học liên hiệp": "thuật ngữ thống nhất là 'học phân tán'",
     r"Test giữ riêng": "dùng 'tập giữ riêng'",
     r"tập (?:ảnh )?độc lập": "'độc lập' nói quá: tập này chỉ là tập giữ riêng, không dùng để chọn mô hình",
@@ -871,6 +871,9 @@ def test_diagnosis_primary_card_and_validation_wording():
         r"trên tập kiểm tra|trong tập kiểm tra|ảnh kiểm tra|Tập kiểm tra|theo tập kiểm tra|chính tập kiểm tra|ở tập kiểm tra|\(tập kiểm tra|\? \"tập kiểm tra\"",
         combined,
     ), "phải gọi tập đánh giá này là 'tập kiểm định' thay cho 'tập kiểm tra'"
+    everywhere = HTML + "\n" + "\n".join(JS_BY_REL.values())
+    assert not re.search(r"[tT]ập kiểm tra|ảnh kiểm tra", everywhere), "mọi trang phải gọi validation là 'tập kiểm định'"
+    assert "xoay quanh FedAvg" not in JS_BY_REL["core/demo-compare.js"], "trang Chẩn đoán đã lấy SCAFFOLD làm kết quả chính"
     for hardcoded in ("0,9207", "0,9013", "0,4834", "0,9220", "0,9035", "0,4844", "seed 42"):
         assert hardcoded not in diagnosis, f"không viết cứng {hardcoded} trong diagnosis.js; phải đọc từ API"
 

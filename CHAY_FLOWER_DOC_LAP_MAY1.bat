@@ -63,7 +63,7 @@ echo [*] Hay chay CHAY_FLOWER_DOC_LAP_MAY2.bat tren May 2 va doi SuperNode Clien
 pause
 
 echo [*] Bat dau chay flwr run (%ALGO%, %ROUNDS% vong)...
-".venv\Scripts\flwr.exe" run flower_deploy local-deployment --stream --run-config "num-server-rounds=%ROUNDS% local-epochs=1 proximal-mu=%MU% seed=42"
+".venv\Scripts\flwr.exe" run flower_deploy local-deployment --stream --run-config "num-server-rounds=%ROUNDS% local-epochs=2 proximal-mu=%MU% seed=42 pretrained-init=true"
 set "RC=%ERRORLEVEL%"
 
 echo.

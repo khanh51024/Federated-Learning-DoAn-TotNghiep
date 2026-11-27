@@ -19,7 +19,7 @@ function baseLimits(seed, facts, summary) {
     : "Với ảnh khác nguồn ảnh đã học, xác suất hiển thị vẫn có thể cao hơn độ chính xác thực (xem chương 4, mục 4.4).";
   return [
     ["Các mức lệch mới đủ ở một phần", `Mục 4.1 đến 4.6 hiển thị ${alpha}, hạt giống ${seed ?? "—"}${runs > 1 ? ` (đã chạy ${fmtInt(runs)} hạt giống)` : ""}. FedAvg đã quét đủ 5 mức α với 3 hạt giống ở mục 4.7. Local-only mới có α = 0,1. Lệch số lượng và lệch nguồn ảnh mới chia dữ liệu, chưa có kết quả.`],
-    ["Chưa có kiểm thử thực địa độc lập", "PlantVillage là ảnh chụp trong phòng; PlantDoc là ảnh ngoài đồng nhưng chỉ phủ một phần các nhóm và không có lá khỏe. Cả tập kiểm tra lẫn tập giữ riêng đều lấy từ cùng bộ dữ liệu."],
+    ["Chưa có kiểm thử thực địa độc lập", "PlantVillage là ảnh chụp trong phòng; PlantDoc là ảnh ngoài đồng nhưng chỉ phủ một phần các nhóm và không có lá khỏe. Cả tập kiểm định lẫn tập giữ riêng đều lấy từ cùng bộ dữ liệu."],
     ["Chỉ nhận ảnh một chiếc lá đã cắt", "Mô hình không tự tìm lá trong ảnh toàn cây; ảnh khác kiểu sẽ cho kết quả kém dù xác suất dự đoán hiển thị vẫn cao."],
     ["Xác suất dự đoán chỉ được hiệu chuẩn một phần", `Web hiện cả xác suất gốc và xác suất đã hiệu chuẩn. ${calibrationText}`],
     ["Chưa thử nghiệm client lỗi hay bị tấn công", "Máy chủ có cơ chế kiểm tra bản cập nhật (chạy thử ở Phụ lục kỹ thuật), nhưng chưa có thí nghiệm đo độ chính xác nên chưa kết luận được."],
@@ -47,15 +47,15 @@ function evaluationLimits(summary) {
     const pdVal = sel.chosen_plantdoc_value;
     const observed = pdTest === undefined || pdTest === null ? ""
       : pdTest >= pdVal
-        ? ` Khi chấm lại trên tập giữ riêng, Centralized đạt ${what} ${fmtPct(pdTest)} trên ảnh ngoài đồng (tập kiểm tra: ${fmtPct(pdVal)}) — chưa thấy con số bị đẩy lên, nhưng tập giữ riêng chỉ có ${fmtInt(summary.holdout.counts_by_source?.plantdoc)} ảnh ngoài đồng.`
-        : ` Khi chấm lại trên tập giữ riêng, Centralized chỉ đạt ${what} ${fmtPct(pdTest)} trên ảnh ngoài đồng (tập kiểm tra: ${fmtPct(pdVal)}) — phù hợp với thiên lệch do cách chọn.`;
+        ? ` Khi chấm lại trên tập giữ riêng, Centralized đạt ${what} ${fmtPct(pdTest)} trên ảnh ngoài đồng (tập kiểm định: ${fmtPct(pdVal)}) — chưa thấy con số bị đẩy lên, nhưng tập giữ riêng chỉ có ${fmtInt(summary.holdout.counts_by_source?.plantdoc)} ảnh ngoài đồng.`
+        : ` Khi chấm lại trên tập giữ riêng, Centralized chỉ đạt ${what} ${fmtPct(pdTest)} trên ảnh ngoài đồng (tập kiểm định: ${fmtPct(pdVal)}) — phù hợp với thiên lệch do cách chọn.`;
     const why = macro ? "theo trung bình Macro-F1 của các nguồn ảnh"
       : `vì có điểm PlantDoc ${sel.chosen_rank_among_epochs === 1 ? "cao nhất" : `hạng ${fmtInt(sel.chosen_rank_among_epochs)}`}`;
     const fed = sel.fedavg?.available
       ? ` FedAvg được chọn ở vòng ${fmtInt(sel.fedavg.chosen_epoch)}/${fmtInt(sel.fedavg.epochs)} bằng cùng cách (${what} PlantDoc ${fmtPct(sel.fedavg.chosen_plantdoc_value)}; vòng cuối ${fmtPct(sel.fedavg.last_plantdoc_value)}).`
       : "";
-    out.push(["Mô hình được chọn dựa trên chính tập kiểm tra",
-      `Phiên bản Centralized được chọn ở epoch ${fmtInt(sel.chosen_epoch)}/${fmtInt(sel.epochs)} ${why} trên tập kiểm tra (${what} PlantDoc ${fmtPct(pdVal)}; epoch cuối ${fmtPct(sel.last_plantdoc_value)}), nên số ở tập này có thể hơi đẹp hơn thực tế. Tập giữ riêng (chương 4) không dùng để chọn nên không bị thiên lệch đó.${observed}${fed}`]);
+    out.push(["Mô hình được chọn dựa trên chính tập kiểm định",
+      `Phiên bản Centralized được chọn ở epoch ${fmtInt(sel.chosen_epoch)}/${fmtInt(sel.epochs)} ${why} trên tập kiểm định (${what} PlantDoc ${fmtPct(pdVal)}; epoch cuối ${fmtPct(sel.last_plantdoc_value)}), nên số ở tập này có thể hơi đẹp hơn thực tế. Tập giữ riêng (chương 4) không dùng để chọn nên không bị thiên lệch đó.${observed}${fed}`]);
   }
   const test = st?.splits?.test?.available ? st.splits.test.by_source : null;
   const pd = test?.plantdoc;
@@ -85,7 +85,7 @@ function evaluationLimits(summary) {
       const [cFullV, cFullT] = pair("centralized", "full_frame");
       // đặt đầu danh sách: đây là hạn chế quan trọng nhất của việc dùng ngoài đời, không được rơi vào phần gập
       out.unshift(["Ảnh cả cây hoặc nhiều lá làm mô hình kém đi rõ rệt",
-        `Với cùng các ảnh PlantDoc, đưa cả khung ảnh vào thay vì ảnh đã cắt theo khung lá: FedAvg giảm từ ${fmtPct(fCropV, 1)} xuống ${fmtPct(fFullV, 1)} trên tập kiểm tra và từ ${fmtPct(fCropT, 1)} xuống ${fmtPct(fFullT, 1)} trên tập giữ riêng; Centralized từ ${fmtPct(cCropV, 1)} xuống ${fmtPct(cFullV, 1)} và từ ${fmtPct(cCropT, 1)} xuống ${fmtPct(cFullT, 1)}. Phép đo dùng ${fmtInt(ff.splits.val.scenes)} + ${fmtInt(ff.splits.test.scenes)} cảnh (loại ${fmtInt(ff.excluded_scenes)} cảnh không còn ở kho công khai) nên khoảng dao động còn rộng. Web chưa có bước tự tìm và cắt lá: hãy tải ảnh chụp một chiếc lá.`]);
+        `Với cùng các ảnh PlantDoc, đưa cả khung ảnh vào thay vì ảnh đã cắt theo khung lá: FedAvg giảm từ ${fmtPct(fCropV, 1)} xuống ${fmtPct(fFullV, 1)} trên tập kiểm định và từ ${fmtPct(fCropT, 1)} xuống ${fmtPct(fFullT, 1)} trên tập giữ riêng; Centralized từ ${fmtPct(cCropV, 1)} xuống ${fmtPct(cFullV, 1)} và từ ${fmtPct(cCropT, 1)} xuống ${fmtPct(cFullT, 1)}. Phép đo dùng ${fmtInt(ff.splits.val.scenes)} + ${fmtInt(ff.splits.test.scenes)} cảnh (loại ${fmtInt(ff.excluded_scenes)} cảnh không còn ở kho công khai) nên khoảng dao động còn rộng. Web chưa có bước tự tìm và cắt lá: hãy tải ảnh chụp một chiếc lá.`]);
     }
   }
   out.push(["Công thức huấn luyện được chọn trên Centralized",
@@ -171,7 +171,7 @@ export async function mount() {
         <article><h4>Chưa có kiểm thử độc lập trong điều kiện thực tế</h4><p>Ảnh ngoài đồng hiện có chỉ phủ một phần nhóm lá; kết quả chưa đại diện cho triển khai thực tế.</p></article>
         <article><h4>Cần ảnh một lá đã cắt</h4><p>Web chưa tự tìm lá trên ảnh toàn cây. Xác suất dự đoán cao vẫn có thể sai.</p></article>
       </div>
-      <p class="viewer-scope mt-3">Tập kiểm tra cũng dùng để chọn mô hình${facts?.holdout_audited === false ? "; tập giữ riêng chưa được đối soát trùng ảnh" : ""}.${facts?.same_recipe === false ? " Điều kiện huấn luyện giữa các cách học còn khác nhau." : ""}</p>
+      <p class="viewer-scope mt-3">Tập kiểm định cũng dùng để chọn mô hình${facts?.holdout_audited === false ? "; tập giữ riêng chưa được đối soát trùng ảnh" : ""}.${facts?.same_recipe === false ? " Điều kiện huấn luyện giữa các cách học còn khác nhau." : ""}</p>
       <h4 class="subhead mt-4">Danh sách đầy đủ (${limits.length} mục)</h4>
       <ol class="limit-list mt-3">${limits.map(([title, text]) => `<li><b>${esc(title)}.</b> ${esc(text)}</li>`).join("")}</ol>
     </section>

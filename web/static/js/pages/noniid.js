@@ -36,11 +36,11 @@ function pickExample(shards) {
   return preferred || concentrated.reduce((a, b) => (b.total > a.total ? b : a));
 }
 
-/** Tập đánh giá cho phần công bằng: ưu tiên tập giữ riêng (không dùng chọn mô hình), không có thì tập kiểm tra. */
+/** Tập đánh giá cho phần công bằng: ưu tiên tập giữ riêng (không dùng chọn mô hình), không có thì tập kiểm định. */
 function fairnessSplit(fairness) {
   if (!fairness?.available) return null;
   for (const name of ["test", "val"]) {
-    if (fairness.splits?.[name]?.available) return { name, label: name === "test" ? "tập giữ riêng" : "tập kiểm tra", block: fairness.splits[name] };
+    if (fairness.splits?.[name]?.available) return { name, label: name === "test" ? "tập giữ riêng" : "tập kiểm định", block: fairness.splits[name] };
   }
   return null;
 }
@@ -104,7 +104,7 @@ function heatmapTable(shards, pvRecall, view) {
         const r = pvRecall?.[`local_${clientNumber(c)}`]?.[row.class];
         const count = row.per_client[c];
         return r === undefined || r === null
-          ? `<td class="heat-cell is-empty" title="Không có ảnh kiểm tra của nhóm này">—</td>`
+          ? `<td class="heat-cell is-empty" title="Không có ảnh kiểm định của nhóm này">—</td>`
           : `<td class="heat-cell heat-recall${r < 0.5 ? " is-low" : ""}" data-style="--p:${r}" title="Local ${clientNumber(c)}: nhận đúng ${fmtPct(r, 1)} · client này có ${fmtInt(count)} ảnh của nhóm này">${fmtNum(r * 100, 0)}</td>`;
       }).join("");
       const globals = ["fedavg", "centralized"].map(id => {
@@ -217,7 +217,7 @@ async function mountExplorer() {
   render();
 }
 
-/** Bộ dữ liệu và ba tập ảnh: nơi DUY NHẤT trên web định nghĩa tập kiểm tra và tập giữ riêng (các trang khác chỉ nhắc tên). */
+/** Bộ dữ liệu và ba tập ảnh: nơi DUY NHẤT trên web định nghĩa tập kiểm định và tập giữ riêng (các trang khác chỉ nhắc tên). */
 function datasetHtml(evidence, summary) {
   const facts = factsOf(summary);
   const counts = evidence.shard_counts || {};
@@ -232,7 +232,7 @@ function datasetHtml(evidence, summary) {
   const otherCard = groups.some(g => g.id === "field_other") ? `
         <article class="source-card">
           <h4>Ngoài đồng, bộ khác</h4>
-          <p>Ảnh lá ngoài đồng từ các bộ dữ liệu công khai khác PlantDoc (nguồn và giấy phép ghi trong manifest của release). Nhãn do tác giả bộ dữ liệu gán hoặc được sàng lọc bằng mắt, không phải chuyên gia. Ảnh được chia theo nhóm ảnh nên một nhóm không nằm ở cả tập học và tập kiểm tra.</p>
+          <p>Ảnh lá ngoài đồng từ các bộ dữ liệu công khai khác PlantDoc (nguồn và giấy phép ghi trong manifest của release). Nhãn do tác giả bộ dữ liệu gán hoặc được sàng lọc bằng mắt, không phải chuyên gia. Ảnh được chia theo nhóm ảnh nên một nhóm không nằm ở cả tập học và tập kiểm định.</p>
         </article>` : "";
   return `
     <section class="panel report-section" aria-labelledby="dataset-title">
@@ -250,7 +250,7 @@ function datasetHtml(evidence, summary) {
       <h4 class="subhead mt-4">Ba tập ảnh và mục đích của từng tập</h4>
       <dl class="term-list mt-3">
         <div><dt>Tập học</dt><dd><b>${fmtInt(trainTotal)} ảnh</b> (${esc(trainNames)}), chia cho ${Object.keys(counts).length} client. Mô hình chỉ cập nhật trọng số trên tập này.</dd></div>
-        <div><dt>Tập kiểm tra</dt><dd>${groups.map(g => `<b>${fmtInt(val[g.id])}</b> ảnh ${esc(g.label)}`).join(" + ")}. Dùng trong lúc huấn luyện để chọn phiên bản mô hình tốt nhất, nên số đo trên tập này có thể hơi đẹp hơn thực tế.</dd></div>
+        <div><dt>Tập kiểm định</dt><dd>${groups.map(g => `<b>${fmtInt(val[g.id])}</b> ảnh ${esc(g.label)}`).join(" + ")}. Dùng trong lúc huấn luyện để chọn phiên bản mô hình tốt nhất, nên số đo trên tập này có thể hơi đẹp hơn thực tế.</dd></div>
         <div><dt>Tập giữ riêng</dt><dd>${ho ? `<b>${fmtInt(ho.count)} ảnh</b> (${groups.map(g => `${fmtInt(ho.counts_by_source?.[g.id])} ${esc(g.label)}`).join("; ")}). ` : ""}Là bộ chẩn đoán có sẵn của bộ dữ liệu (legacy), không dùng để chọn mô hình${facts?.holdout_audited === false ? ", nhưng chưa nằm trong kiểm tra trùng ảnh" : ""}. Dùng làm phép kiểm tra bổ sung ở chương 4.</dd></div>
       </dl>
       ${releaseHtml(summary?.training)}
@@ -306,7 +306,7 @@ export async function mount() {
         </ul>
         <p class="panel-desc">Client ${holder}: ${fmtInt(holderCount)} ảnh; các client khác: ${fmtInt(othersTotal)} ảnh${zeroText}.${recallTable ? "" : " Chưa có kết quả theo nhóm."}</p>
         ${recallTable}
-        ${recallTable ? '<p class="field-hint mt-2">Tỉ lệ nhận đúng trên ảnh kiểm tra PlantVillage của nhóm này. Đây là sự liên hệ với phân bố dữ liệu, chưa phải kiểm chứng nguyên nhân.</p>' : ""}
+        ${recallTable ? '<p class="field-hint mt-2">Tỉ lệ nhận đúng trên ảnh kiểm định PlantVillage của nhóm này. Đây là sự liên hệ với phân bố dữ liệu, chưa phải kiểm chứng nguyên nhân.</p>' : ""}
       </section>`;
   }
 
@@ -343,7 +343,7 @@ export async function mount() {
         </div>
       </div>
       <div tabindex="0" role="region" aria-label="Số ảnh theo client và nhóm, cuộn được bằng phím mũi tên" class="table-responsive heat-wrap mt-3" id="heat-wrap">${heatmapTable(shards, re?.pv_recall, "count")}</div>
-      <p class="field-hint mt-2">Tỉ lệ nhận đúng (recall) lấy từ lần chấm lại trên ảnh kiểm tra PlantVillage; chỉ có ở nhóm có ảnh kiểm tra.</p>
+      <p class="field-hint mt-2">Tỉ lệ nhận đúng (recall) lấy từ lần chấm lại trên ảnh kiểm định PlantVillage; chỉ có ở nhóm có ảnh kiểm định.</p>
       ${presence && presence.absentMean !== null ? `
       <div class="callout mt-3">
         <b>Khớp với bảng số ảnh:</b> ở ${fmtInt(presence.absentN)} ô (client × nhóm) <b>không có ảnh</b>, tỉ lệ nhận đúng của mô hình học riêng
@@ -390,7 +390,7 @@ export async function mount() {
         });
         wrap.innerHTML = heatmapTable(shards, re?.pv_recall, view);
         desc.textContent = view === "recall"
-          ? "Tỉ lệ ảnh của nhóm đó được mô hình nhận đúng (%, trên ảnh kiểm tra chụp trong phòng). Hai cột cuối là mô hình chung."
+          ? "Tỉ lệ ảnh của nhóm đó được mô hình nhận đúng (%, trên ảnh kiểm định chụp trong phòng). Hai cột cuối là mô hình chung."
           : "Số ảnh của mỗi nhóm ở từng client. Ô càng đậm thì client đó giữ phần càng lớn của nhóm ấy.";
       });
     });

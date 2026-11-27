@@ -14,7 +14,7 @@ function pillarsHtml() {
         <p class="pillar-foot">Ảnh gốc được gửi về máy chủ</p>
       </article>
       <article class="pillar pillar-fedavg">
-        <header><span class="pillar-tag">Học phân tán · phương pháp đề xuất</span><h4>FedAvg</h4></header>
+        <header><span class="pillar-tag">Học phân tán · mô hình đối chiếu</span><h4>FedAvg</h4></header>
         <p class="pillar-desc">Các client huấn luyện trên ảnh của mình và chỉ gửi trọng số; máy chủ lấy trung bình có trọng số theo số ảnh để được một mô hình chung.</p>
         <p class="pillar-foot">Ảnh gốc ở lại trên client</p>
       </article>
@@ -80,7 +80,7 @@ function metricsHtml(summary) {
       <div><dt>So sánh theo cặp (McNemar)</dt><dd>So sánh cặp dự đoán trên cùng ảnh qua các trường hợp một mô hình đúng, mô hình kia sai. Kiểm định theo ảnh giả định các cặp độc lập; ảnh cùng cảnh có thể tương quan, nên đọc kèm khoảng tin cậy bootstrap theo cảnh.</dd></div>
       <div><dt>Độ tin cậy của xác suất (ECE)</dt><dd>Mô hình báo chắc 90% thì có đúng khoảng 90% số lần không. ECE càng thấp càng tốt; temperature scaling chỉnh xác suất mà không đổi dự đoán.</dd></div>
     </dl>
-    <p class="field-hint mt-2">Tập học, tập kiểm tra và tập giữ riêng được định nghĩa ở <a href="#du-lieu">chương 2</a>. Kết quả theo từng chỉ số ở <a href="#ket-qua">chương 4</a>.</p>
+    <p class="field-hint mt-2">Tập học, tập kiểm định và tập giữ riêng được định nghĩa ở <a href="#du-lieu">chương 2</a>. Kết quả theo từng chỉ số ở <a href="#ket-qua">chương 4</a>.</p>
     ${glossaryHtml(alphaText(factsOf(summary)))}`;
 }
 

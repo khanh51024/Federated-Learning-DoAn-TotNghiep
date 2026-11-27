@@ -828,7 +828,7 @@ function pvSection(pv) {
   };
   return `<section class="report-sub mt-5" aria-labelledby="three-pv">
     ${sectionHead("4.5.2", "PlantVillage: mô hình ngoài, đánh giá lại, không huấn luyện lại", { id: "three-pv", tag: "h4" })}
-    <p class="section-lead">Mô hình là <b>${esc(pv.model.origin)}</b> (${esc(pv.model.architecture)}), học trên ${esc(pv.model.training_data)}. Đồ án không huấn luyện lại mà chấm nó trên đúng các tập kiểm tra đã kiểm hash của release (nhiệt độ học trên tập hiệu chuẩn).</p>
+    <p class="section-lead">Mô hình là <b>${esc(pv.model.origin)}</b> (${esc(pv.model.architecture)}), học trên ${esc(pv.model.training_data)}. Đồ án không huấn luyện lại mà chấm nó trên đúng các tập kiểm định đã kiểm hash của release (nhiệt độ học trên tập hiệu chuẩn).</p>
     <div tabindex="0" role="group" aria-label="Bảng đánh giá mô hình PlantVillage, cuộn được bằng phím mũi tên" class="table-responsive mt-3">
       <table class="data-table wrap-head"><thead><tr><th scope="col">Tập</th><th scope="col">Số ảnh</th><th scope="col">Top-1 (khoảng tin cậy 95%)</th><th scope="col">Macro-F1</th><th scope="col">Đúng loại cây</th></tr></thead>
       <tbody>${pvSplitRow("PlantDoc, test giữ riêng", h.plantdoc)}${pvSplitRow("PlantVillage, test giữ riêng", h.plantvillage)}${pvSplitRow("PlantDoc, validation", v.plantdoc)}${pvSplitRow("PlantVillage, validation", v.plantvillage)}</tbody></table></div>

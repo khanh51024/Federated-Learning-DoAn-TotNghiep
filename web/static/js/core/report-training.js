@@ -19,7 +19,7 @@ export function releaseHtml(training) {
   const trainCfg = modelTraining(training, "centralized")?.config || {};
   return `<h4 class="subhead mt-4">Đủ năm phần của release ${esc(training.release.name)}</h4>
     ${table(head, rows, "Số ảnh của năm phần release")}
-    <p class="field-hint mt-2">Trên web, “tập kiểm tra” là validation (dùng chọn mô hình); “tập giữ riêng” là legacy diagnostic test. Tập giữ riêng chưa phải test thực địa mới được niêm phong. Audit hiện có chỉ bao phủ train, validation và calibration.${hasOther ? " Cột “Ngoài đồng, bộ khác” gồm ảnh ngoài đồng từ các bộ công khai ngoài PlantDoc; nhãn của chúng được sàng lọc bằng mắt (không phải chuyên gia) hoặc do tác giả bộ dữ liệu gán." : ""}</p>
+    <p class="field-hint mt-2">Trên web, “tập kiểm định” là validation (dùng chọn mô hình); “tập giữ riêng” là legacy diagnostic test. Tập giữ riêng chưa phải test thực địa mới được niêm phong. Audit hiện có chỉ bao phủ train, validation và calibration.${hasOther ? " Cột “Ngoài đồng, bộ khác” gồm ảnh ngoài đồng từ các bộ công khai ngoài PlantDoc; nhãn của chúng được sàng lọc bằng mắt (không phải chuyên gia) hoặc do tác giả bộ dữ liệu gán." : ""}</p>
     <h4 class="subhead mt-4">Tiền xử lý và cách học của các checkpoint trên web</h4>
     <ol class="method-steps mt-3"><li><b>Xây release.</b> Ảnh được chia theo nhóm (cùng một lá, cùng một phiên chụp) để một lá không nằm ở cả huấn luyện lẫn kiểm tra; ảnh gần trùng với các tập đã khóa bị loại; PlantVillage giữ đủ, ảnh ngoài đồng được bổ sung từ các bộ công khai có ghi giấy phép.</li>
     <li><b>Nạp ảnh.</b> canonical_v1: RGB → resize trực tiếp 224 × 224 (bilinear, antialias) → tensor [0, 1] → chuẩn hóa ImageNet, mean (0,485; 0,456; 0,406), std (0,229; 0,224; 0,225). Validation và suy luận không tăng cường ngẫu nhiên.</li>
@@ -117,7 +117,7 @@ export function centralizedNoteHtml(training, pdVal) {
     <p class="field-hint mt-2">Checkpoint được chọn theo macro-F1 trung bình giữa các nguồn trên validation.${policy}${overfit}</p>`;
 }
 
-/** Toàn tập kiểm tra: top-1 và macro-F1 chung, mức FedAvg thu hẹp khoảng cách giữa Local-only và Centralized. */
+/** Toàn tập kiểm định: top-1 và macro-F1 chung, mức FedAvg thu hẹp khoảng cách giữa Local-only và Centralized. */
 export function overallHtml(training) {
   if (!training?.available) return missing(training);
   const o = id => modelTraining(training, id).validation_overall;
@@ -127,8 +127,8 @@ export function overallHtml(training) {
     ["Local-only (trung bình 5)", { top1_accuracy: avg("top1_accuracy"), macro_f1_supported: avg("macro_f1_supported"), crop_accuracy: avg("crop_accuracy") }]];
   const row = (label, key) => `<tr><th scope="row">${label}</th>${cols.map(([, v]) => `<td>${fmtPct(v[key])}</td>`).join("")}</tr>`;
   const c = o("centralized").top1_accuracy, f = o("fedavg").top1_accuracy, l = avg("top1_accuracy");
-  return `<section class="panel mt-4"><h4 class="panel-title">Toàn tập kiểm tra (${fmtInt(o("fedavg").count)} ảnh)</h4>
-    ${table(["Chỉ số", ...cols.map(([name]) => name)], row("Top-1 chung", "top1_accuracy") + row("Macro-F1 chung", "macro_f1_supported") + row("Đúng loại cây", "crop_accuracy"), "Kết quả chung trên tập kiểm tra")}
+  return `<section class="panel mt-4"><h4 class="panel-title">Toàn tập kiểm định (${fmtInt(o("fedavg").count)} ảnh)</h4>
+    ${table(["Chỉ số", ...cols.map(([name]) => name)], row("Top-1 chung", "top1_accuracy") + row("Macro-F1 chung", "macro_f1_supported") + row("Đúng loại cây", "crop_accuracy"), "Kết quả chung trên tập kiểm định")}
     <p class="field-hint mt-2">Khoảng giữa sàn Local-only và trần Centralized là ${fmtNum((c - l) * 100, 1)} điểm % top-1 chung; FedAvg thu hẹp ${fmtNum((f - l) * 100, 1)} điểm trong đó và còn cách Centralized ${fmtNum((c - f) * 100, 2)} điểm. Top-1 chung bị PlantVillage chi phối nên cần đọc kèm cột PlantDoc ở bảng trên. Tập này dùng để chọn checkpoint nên có xu hướng lạc quan.</p></section>`;
 }
 
@@ -175,7 +175,7 @@ export function holdoutPlantdocHtml(holdout) {
     <p class="field-hint mt-2">Khoảng cách top-1 Centralized − FedAvg là ${fmtNum((by.centralized.plantdoc.top1 - by.fedavg.plantdoc.top1) * 100, 2)} điểm % (${fmtInt(gap)} ảnh), nhưng macro-F1 chỉ chênh ${fmtNum((by.centralized.plantdoc.macro_f1 - by.fedavg.plantdoc.macro_f1) * 100, 2)} điểm. Lớp đóng góp nhiều nhất vào khoảng cách top-1: ${esc(formatDiseaseName(top.class))} (${fmtInt(top.support)} ảnh), Centralized đúng ${fmtInt(top.correct)}, FedAvg đúng ${fmtInt(top.fed)}. Mô hình có thể sai mà vẫn rất tự tin: ${fmtInt(by.centralized.plantdoc.high_confidence_wrong)} lỗi của Centralized và ${fmtInt(by.fedavg.plantdoc.high_confidence_wrong)} lỗi của FedAvg có xác suất từ 0,9 trở lên.</p></section>`;
 }
 
-/** Thuật ngữ dùng xuyên suốt báo cáo; định nghĩa tập kiểm tra/giữ riêng chỉ nằm ở chương 2. */
+/** Thuật ngữ dùng xuyên suốt báo cáo; định nghĩa tập kiểm định/giữ riêng chỉ nằm ở chương 2. */
 export function glossaryHtml(alpha = null) {
   const terms = [
     ["FL (Federated Learning)", "Học liên kết: nhiều client cùng huấn luyện, chỉ trao đổi trọng số, không chia sẻ ảnh gốc."],

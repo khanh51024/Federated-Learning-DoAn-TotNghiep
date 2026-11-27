@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -130,6 +131,7 @@ def test_flower_deploy_client_and_server_round_and_logs(tmp_path: Path, proximal
         assert rec["num_examples"] == 6
         assert rec["bytes_downloaded"] == 6275944
         assert rec["bytes_uploaded"] == 6275944
+        assert re.fullmatch(r"[0-9a-f]{8}", rec["machine_id"]), "log client phải có mã máy đã băm, không ghi tên máy"
 
     # Server round 1 configure_fit + aggregate_fit + evaluate_fn using _LoggedDeployFedAvg
     from flwr.server.client_proxy import ClientProxy
@@ -171,6 +173,8 @@ def test_flower_deploy_client_and_server_round_and_logs(tmp_path: Path, proximal
     assert [r["round"] for r in server_lines] == [0, 1]
     r1 = server_lines[-1]
     assert r1["algorithm"] == expected_algo
+    assert r1["init"] == "scratch"  # test truyền pretrained-init=False
+    assert re.fullmatch(r"[0-9a-f]{8}", r1["server_machine_id"])
     assert r1["responding_node_ids"] == ["1001", "1002"]
     assert r1["num_examples_by_node"] == {"1001": 6, "1002": 6}
     assert r1["bytes_up_total"] == 2 * 6275944
