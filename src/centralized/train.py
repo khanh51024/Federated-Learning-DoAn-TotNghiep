@@ -37,6 +37,7 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     criterion: nn.Module,
     device: torch.device,
+    hooks: Optional[Any] = None,
 ) -> Tuple[float, float]:
     model.train()
     total_loss, correct, total = 0.0, 0, 0
@@ -46,7 +47,13 @@ def train_one_epoch(
         optimizer.zero_grad()
         outputs = model(images)
         loss = criterion(outputs, labels)
+        if hooks is not None:
+            extra = hooks.extra_loss(model, images, outputs)
+            if extra is not None:
+                loss = loss + extra
         loss.backward()
+        if hooks is not None:
+            hooks.adjust_gradients(model)
         optimizer.step()
 
         total_loss += loss.item() * len(labels)

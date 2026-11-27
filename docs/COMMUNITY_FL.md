@@ -8,11 +8,11 @@ Mô hình cộng đồng tách khỏi bảy mô hình đã kiểm hash; số đo
 
 ## Phạm vi: học gì, không học gì
 
-- Backbone MobileNetV3-Small và hai lớp `classifier[0..1]` của **FedAvg v4b được đóng băng** (SHA-256 của checkpoint đã ghim).
+- Backbone MobileNetV3-Small và hai lớp `classifier[0..1]` của **FedAvg PC v3** (SHA-256 checkpoint gốc `5f923b6d5b1eabc6517880c92e67af7346c04187b9790f64f97124d7a1ce4723`, `feature_model.onnx` SHA-256 `a4a57efb…`) **được đóng băng**.
   Phần này chạy trong trình duyệt bằng onnxruntime-web (wasm, một luồng) để ra vector đặc trưng 1024 chiều.
 - Chỉ **`classifier.3`** (38 × 1024 + 38 = 38.950 tham số, 155.800 byte float32) được huấn luyện bằng softmax regression viết thuần JS
   trong Web Worker. Đây là *federated fine-tuning lớp cuối*, không phải huấn luyện lại cả mạng.
-- Khởi điểm vòng 0 là head của FedAvg v4b. Mỗi vòng gộp tạo một phiên bản head mới (v1, v2, …) lưu theo SHA-256.
+- Khởi điểm vòng 0 là head của FedAvg PC v3 (`head_sha` `9589a9ab…`). Mỗi vòng gộp tạo một phiên bản head mới (v1, v2, …) lưu theo SHA-256.
 - Không có: secure aggregation, huấn luyện lại backbone, nhãn do chuyên gia kiểm, phép đo khoa học trên ảnh ngoài đồng.
 
 ## Kiến trúc và luồng

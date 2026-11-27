@@ -53,6 +53,7 @@ class PlantVillageClient:
         device: Optional[torch.device] = None,
         smoke: bool = False,
         require_real_data: bool = False,
+        proximal_mu: float = 0.0,
     ):
         self.client_id = client_id
         self.partition_dir = Path(partition_dir)
@@ -65,6 +66,7 @@ class PlantVillageClient:
         self.probe_host = probe_host
         self.smoke = smoke
         self.require_real_data = require_real_data
+        self.proximal_mu = float(proximal_mu)
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.partition_id = self.partition_dir.name
         partition_config = self.partition_dir / "partition_config.json"
@@ -124,13 +126,19 @@ class PlantVillageClient:
         # Lưu bản sao global weights để tính Delta_k
         w_global_cpu = get_parameters(self.model)
 
-        # 2. Huấn luyện E epochs với fresh SGD
+        # 2. Huấn luyện E epochs với fresh SGD (và số hạng FedProx nếu proximal_mu > 0)
         t_start = time.perf_counter()
         optimizer = torch.optim.SGD(self.model.parameters(), lr=self.lr, momentum=0.9, weight_decay=1e-4)
+        hooks = None
+        if self.proximal_mu > 0.0:
+            from src.federated.algorithms import ProxHooks
+
+            anchor = {name: param.detach().to(self.device).float().clone() for name, param in self.model.named_parameters()}
+            hooks = ProxHooks(anchor=anchor, mu=self.proximal_mu)
 
         loss_accum, acc_accum = 0.0, 0.0
         for ep in range(self.local_epochs):
-            l, a = train_one_epoch(self.model, self.loader, optimizer, self.criterion, self.device)
+            l, a = train_one_epoch(self.model, self.loader, optimizer, self.criterion, self.device, hooks=hooks)
             loss_accum += l
             acc_accum += a
         local_train_duration = time.perf_counter() - t_start
@@ -254,11 +262,14 @@ try:
             # Server controls the local training budget for this round. Preserve
             # the previous client setting so the adapter remains reusable.
             previous_local_epochs = self.core.local_epochs
+            previous_proximal_mu = self.core.proximal_mu
             self.core.local_epochs = configured_local_epochs
+            self.core.proximal_mu = float(config.get("proximal_mu", previous_proximal_mu))
             try:
                 res = self.core.fit(weights_dict, round_num=round_num)
             finally:
                 self.core.local_epochs = previous_local_epochs
+                self.core.proximal_mu = previous_proximal_mu
             # Chỉ in ra màn hình của máy này, không gửi lên máy chủ: để so mã băm trên cửa sổ client với mã trên trang web.
             print(f"[Client {self.core.client_id}] Vòng {round_num}: nhận mô hình {res['recv_hash'][:8]}, học {res['num_examples']} ảnh, "
                   f"gửi trọng số mã băm {res['hash'][:8]}, độ biến thiên {res['update_norm']:.4f}", flush=True)
