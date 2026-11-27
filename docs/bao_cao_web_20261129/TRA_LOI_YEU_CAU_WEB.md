@@ -9,7 +9,7 @@
 
 ### 1.1. Xác nhận mô hình đang chạy
 
-- **Mô hình mặc định trên trang Chẩn đoán ảnh (`#chan-doan`):** Đã chuyển từ FedAvg sang **SCAFFOLD · α = 0,1 · seed 42 · fp32** (`primaryModel()` trong [web/static/js/pages/diagnosis.js](../../web/static/js/pages/diagnosis.js)), kèm công tắc chuyển đổi trực tiếp giữa `fp32` và `int8` ngay trên thẻ kết quả chính (`#diag-primary`). Đưa lên máy chủ production cùng ngày **`2026-11-27`** (commit `82c540f91`).
+- **Mô hình mặc định trên trang Chẩn đoán ảnh (`#chan-doan`):** Đã chuyển từ FedAvg sang **SCAFFOLD · α = 0,1 · seed 42 · fp32** (`primaryModel()` trong [web/static/js/pages/diagnosis.js](../../web/static/js/pages/diagnosis.js)), kèm công tắc chuyển đổi trực tiếp giữa `fp32` và `int8` ngay trên thẻ kết quả chính (`#diag-primary`). Đưa lên máy chủ production ngày **`2026-11-27`** (commit `82c540f91`). Ngày `2026-11-28` deploy thêm bản sửa chữ (commit `3e592d931`): toàn web gọi validation là "tập kiểm định", và dòng giới thiệu ba trang demo ghi đúng SCAFFOLD là kết quả chính.
 - **Gói mô hình đang nạp & mã băm SHA-256 (`log/prod_demo_evidence_20261127.json`, `artifacts/active_bundle.json`, `2026-11-27`):**
   - Tên gói: **`pc_v3_s42`** (`artifacts/model_bundles/pc_v3_s42/`), giao thức `mixed_pv_pd_v3_pc_r4_seed42_validation`, phạm vi `evidence_scope = validation_only`, `partition_scheme = label_alpha_0_1`, `alpha = 0,1`, `seed = 42`.
   - SHA-256 `import_manifest.json` của gói web (`artifacts/model_bundles/pc_v3_s42/import_manifest.json`): **`f40f05be7fc602de2e23b671d3284fff75e962a43861634a2406148cb62e3cbf`**.
@@ -35,37 +35,38 @@
 
 ### 1.2. Ảnh chụp màn hình
 
-Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 1080`** (`device_scale_factor = 1`, không thanh tab, không đăng nhập `/quan-tri`, không lỗi JS/console) trực tiếp từ máy chủ production `https://datn.tranngochung.id.vn` vào ngày **`2026-11-27`** sau khi triển khai SCAFFOLD (`log/screenshots_meta_20261127.json`).
+Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 1080`** (`device_scale_factor = 1`, không thanh tab, không đăng nhập `/quan-tri`, không lỗi JS/console) trực tiếp từ máy chủ production `https://datn.tranngochung.id.vn` vào ngày **`2026-11-28`** (khoảng `02:28` giờ VN, tức `2026-11-27T19:28Z`), sau khi deploy bản `3e592d931` (`log/screenshots_meta_20261128.json`, `page_errors = []`).
 
 - **Nguồn ảnh lá mẫu cho các ảnh chẩn đoán (`01`, `02`, `02b`):** lấy từ phần **train** PlantVillage (`data/dataset_sources/mixed/pv_pd_v3/manifests/train.jsonl`, không nằm trong `val`, `test`, `calibration` và không dùng Plant Pathology 2020):
   - Đường dẫn tương đối: `PlantVillage-Dataset/raw/color/Tomato___Bacterial_spot/ae7425b4-aaae-44e0-ae8e-19623a66ed70___GCREC_Bact.Sp 2958.JPG`
   - SHA-256 ảnh mẫu: `00022e991956630b8ae95e7575bda7a96e54b72615378f733db723e7103d4785` (`log/sample_pv_train_20261127.json`).
+  - Ảnh này thuộc tập huấn luyện nên mô hình đã từng học nó. Ảnh chụp chỉ minh họa giao diện, không phải phép đánh giá; số đánh giá là các chỉ số trên tập kiểm định ở Mục 1.1.
 
 | Tệp ảnh (`anh/`) | Ngày chụp | Trang | Mô hình / Trạng thái đang chọn | Nguồn ảnh lá mẫu |
 |---|---|---|---|---|
-| `anh/01_chan_doan_fp32.png` | `2026-11-27` | `/#chan-doan` | **SCAFFOLD · α = 0,1 · seed 42 · fp32** (dự đoán `Tomato — Bacterial spot`, `58,3%`, cờ `không chắc`, hiện đủ 3 số tổng `0,9207 · 0,9013 · PD 0,4834`) | Ảnh train PlantVillage (`Tomato___Bacterial_spot`, sha `00022e99…`) |
-| `anh/02_chan_doan_int8.png` | `2026-11-27` | `/#chan-doan` | **SCAFFOLD · α = 0,1 · seed 42 · int8** (`57,8%`, nhãn nguyên văn `"int8 động, chỉ lớp Linear (classifier); các lớp conv vẫn fp32"`, số tổng `0,9220 · 0,9035 · PD 0,4844`) | Cùng ảnh train PlantVillage |
-| `anh/02b_mo_hinh_ngoai_plantvillage.png` | `2026-11-27` | `/#chan-doan` (tab `PlantVillage`) | **Mô hình ngoài MobileNetV2 (Hugging Face `c1861579…`)** (`99,8%`) | Cùng ảnh train PlantVillage |
-| `anh/03_so_sanh_mo_hinh.png` | `2026-11-27` | `/#ket-qua` | Bảng đầy đủ **13 mô hình** trên **4.613** ảnh tập kiểm định | Không dùng ảnh |
-| `anh/04_cong_dong.png` | `2026-11-27` | `/#hoc-lien-ket` | Trang **Cộng đồng tham gia** (FedAvg PC v3, `version 0`, `0 vòng đã nhận`, `"Phiên đang đóng"`) | Không dùng ảnh |
-| `anh/05_do_qua_mang.png` | `2026-11-27` | `/#flower` | Trang **Đo qua mạng** (lịch sử `start_server`/`start_client` cũ đến `05/11`) | Không dùng ảnh |
-| `anh/06_pham_vi_bang_chung.png` | `2026-11-27` | `/#phu-luc` | **Phụ lục A & B** (phạm vi `validation_only`, checksum manifest, nguồn số CPU) | Không dùng ảnh |
+| `anh/01_chan_doan_fp32.png` | `2026-11-28` | `/#chan-doan` | **SCAFFOLD · α = 0,1 · seed 42 · fp32** (dự đoán `Tomato — Bacterial spot`, `58,3%`, cờ `không chắc`, hiện đủ 3 số tổng `0,9207 · 0,9013 · PD 0,4834`) | Ảnh train PlantVillage (`Tomato___Bacterial_spot`, sha `00022e99…`) |
+| `anh/02_chan_doan_int8.png` | `2026-11-28` | `/#chan-doan` | **SCAFFOLD · α = 0,1 · seed 42 · int8** (`57,8%`, nhãn nguyên văn `"int8 động, chỉ lớp Linear (classifier); các lớp conv vẫn fp32"`, số tổng `0,9220 · 0,9035 · PD 0,4844`) | Cùng ảnh train PlantVillage |
+| `anh/02b_mo_hinh_ngoai_plantvillage.png` | `2026-11-28` | `/#chan-doan` (tab `PlantVillage`) | **Mô hình ngoài MobileNetV2 (Hugging Face `c1861579…`)** (`99,8%`) | Cùng ảnh train PlantVillage |
+| `anh/03_so_sanh_mo_hinh.png` | `2026-11-28` | `/#ket-qua` | Bảng đầy đủ **13 mô hình** trên **4.613** ảnh tập kiểm định | Không dùng ảnh |
+| `anh/04_cong_dong.png` | `2026-11-28` | `/#hoc-lien-ket` | Trang **Cộng đồng tham gia** (FedAvg PC v3, `version 0`, `0 vòng đã nhận`, `"Phiên đang đóng"`) | Không dùng ảnh |
+| `anh/05_do_qua_mang.png` | `2026-11-28` | `/#flower` | Trang **Đo qua mạng** (lịch sử `start_server`/`start_client` cũ đến `05/11`) | Không dùng ảnh |
+| `anh/06_pham_vi_bang_chung.png` | `2026-11-28` | `/#phu-luc` | **Phụ lục A & B** (phạm vi `validation_only`, checksum manifest, nguồn số CPU) | Không dùng ảnh |
 | `anh/00_so_do_thanh_phan.svg` | `2026-11-27` | Tài liệu kiến trúc (`2.1`) | Sơ đồ thành phần SVG: Trình duyệt → FastAPI → `model_service.py` → Bundle/SQLite | Không dùng ảnh |
 
 ---
 
 ### 1.3. Kiểm thử và cổng hiển thị
 
-- **Kết quả chạy bộ kiểm thử tự động mới nhất (chạy sau khi hoàn tất toàn bộ mã web, test, `README.md` và tài liệu):**
-  - Ngày chạy: **`2026-11-27`** (`18:39:39` → `18:48:37` giờ địa phương)
-  - Lệnh: **`OMP_NUM_THREADS=1 python scripts/update_status.py --full-gates`** (`120` file test; log ở `log/full_gates_20261127.log` và `log/final_acceptance_20261127.json`)
-  - Trạng thái: **`technical_acceptance = pass`**, `0` bài lỗi (`0 failed`):
-    - `pre_demo_check`: `pass` (`0 failed`, `4` cảnh báo dữ liệu/provenance ngoài repo `PlantVillage` như dự kiến)
-    - `core_tests`: **`32 passed`** (`21,52 s`)
-    - `scientific_guard_tests`: **`18 passed`** (`23,59 s`)
-    - `network_tests`: **`17 passed`** (`254,02 s`)
-    - `other_tests`: **`857 passed`**, **`43 skipped`** (`228,75 s`)
-    - Tổng cộng toàn bộ pipeline kiểm thử: **`924 passed`, `43 skipped`, `0 failed`**.
+- **Kết quả chạy bộ kiểm thử tự động mới nhất (`2026-11-28`, `02:30:38 → 02:39:37` giờ VN, commit `3e592d931`):**
+  - Lệnh: **`OMP_NUM_THREADS=1 python scripts/update_status.py --full-gates`**, chạy `120` tệp test. Log ở `log/full_gates_20261128.log` và `log/final_acceptance_20261128.json`.
+  - Trạng thái: **`technical_acceptance = fail`, do `1` bài lỗi**:
+    - `pre_demo_check`: `pass` (`0` lỗi, `4` cảnh báo về dữ liệu PlantVillage và nguồn gốc ngoài repo, đúng như dự kiến)
+    - `core_tests`: `32 passed`; `scientific_guard_tests`: `18 passed`; `network_tests`: `17 passed`
+    - `other_tests`: **`856 passed`, `1 failed`, `43 skipped`**
+    - Tổng: **`923 passed`, `1 failed`, `43 skipped`**
+  - Bài lỗi là `tests/test_server_measured_metrics.py::test_server_driven_measurement_is_timed_by_the_server_and_client_sends_no_numbers`, một bài đo thời gian mạng của trang Đo qua mạng cũ, không liên quan phần vừa sửa. Chạy riêng tệp này `3` lần liên tiếp đều đạt `7/7`, nên nhiều khả năng bài này chập chờn khi cả bộ chạy cùng lúc trên laptop thiếu RAM.
+  - Lần chạy lại toàn bộ để xác nhận bị dừng giữa chừng vì máy hết RAM, nên **chưa có lần chạy đủ bộ đạt 100% trên commit `3e592d931`**.
+  - Lần chạy đủ bộ gần nhất trước đó (`2026-11-27`, `18:39 → 18:48`, commit `82c540f91` cùng tài liệu): `924 passed`, `43 skipped`, `0 failed`, `technical_acceptance = pass` (`log/full_gates_20261127.log`, `log/final_acceptance_20261127.json`). Hai lần chạy khác nhau ở phần sửa chữ trên web và ở `flower_deploy/`; các test của hai phần này đều đạt trong lần chạy ngày `2026-11-28`.
 - **Cổng hiển thị mô hình (`scripts/build_registry.py`, `log/build_registry_20261127.log`, `log/registry_gate_20261127.json`):**
   - Tổng cộng `24` mô hình trong `artifacts/registry.json`, trong đó **`14` mô hình đạt `web_visible = true`** (`13/13` `published_demo` của gói `pc_v3_s42` + `1/1` `plantvillage_traced_reference`), **`10` mô hình bị ẩn có lý do** (`3` historical/canonical, `4` technical_demo Flower mạng, `3` smoke cách ly).
   - Tất cả `13/13` mô hình gói web đều có `checkpoint_status = "hash_verified"`, kiểm tra khớp thứ tự `38` lớp, khai báo `preprocessing_id = "canonical_v1"`, gắn `dataset_id`/`protocol_id`, `inference_test = "pass"` trên ảnh mẫu, và `web_gate_failures = []`.
@@ -120,7 +121,7 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 - **Kho mã nguồn & triển khai công khai:**
   - Repository: `https://github.com/khanh51024/Federated-Learning-DoAn-TotNghiep.git`
   - Nhánh: **`feat/int8-torchscript-pc-v3`**
-  - Commit đang chạy trên máy chủ web (VM): **`82c540f91`** (`fix(web): import MODEL_META in diagnosis.js and guard DOM imports`) tại `/home/ubuntu/fl-demo-20261128-scaffold` (xem nhật ký triển khai `docs/SERVER_DEPLOY_20261005.md`). *(Các chỉnh sửa tài liệu/README/báo cáo cuối sau commit này sẽ mang commit mới hơn ở máy phát triển; mã nguồn ứng dụng web chạy trên VM tương ứng `82c540f91`.)*
+  - Commit đang chạy trên máy chủ web (VM): **`3e592d931`** (`fix(web,flower): goi validation la 'tap kiem dinh'...`) tại `/home/ubuntu/fl-demo-20261128-chu`, deploy ngày `2026-11-28`; bản trước là `82c540f91` (`fl-demo-20261128-scaffold`). Nhật ký triển khai ở `docs/SERVER_DEPLOY_20261005.md`. Các commit sau `3e592d931` chỉ đổi tài liệu, báo cáo và log.
   - Địa chỉ công khai: **`https://datn.tranngochung.id.vn`** (chạy thật trên VM Linux Ubuntu sau nginx reverse proxy → `127.0.0.1:8088`, `systemd` unit `cropfed-demo.service`, `ActiveState = active`, `NRestarts = 0`).
 
 ---
@@ -156,12 +157,23 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
   - Cấu trúc: `flower_deploy/pyproject.toml` (`[tool.flwr.app]`, `serverapp = "flower_deploy.server_app:app"`, `clientapp = "flower_deploy.client_app:app"`), dùng `flwr 1.36.0` chế độ **`flower-superlink` + `flower-supernode` + `flwr run --insecure`** (cờ `--insecure` cho mạng LAN nội bộ không bật TLS).
   - Mô hình & vòng học: tái sử dụng `MobileNetV3-Small` và vòng học `src/federated/client_app.py` / `src/centralized/train.py`; hỗ trợ mặc định **FedAvg** và bật **FedProx** qua `--run-config "num-server-rounds=5 proximal-mu=0.01"` (thêm số hạng $\frac{\mu}{2}\|w - w_g\|^2$).
   - Dữ liệu: `scripts/make_mini_partition.py` tạo phân hoạch Dirichlet non-IID `α = 0,1` cho client `0` (`119` ảnh) và client `1` (`139` ảnh) **chỉ từ tập `train`**; server đánh giá độc lập trên **`global_val.csv` (`114` ảnh `val`)**, tuyệt đối không dùng `test`.
-  - Script đóng gói & chạy trên 2 laptop qua Wi-Fi/LAN: `CHAY_FLOWER_DOC_LAP_MAY1.bat`, `CHAY_FLOWER_DOC_LAP_MAY2.bat`, `scripts/build_flower_deploy_package.py` → gói zip tự chạy không cần cài môi trường cho Máy 2 `tmp/flower_deploy_laptop2.zip` (`260.367.733` byte, SHA-256 `433ba8ff…`, `25.903` tệp gồm `199` tệp mã/dữ liệu riêng `client_01` + `25.704` tệp Python 3.11 / `flwr 1.36.0` / `torch` portable).
-- **Kết quả kiểm thử kỹ thuật trên 1 máy (CHỈ ĐỂ THỬ MÃ, KHÔNG TÍNH LÀM BẰNG CHỨNG N4.4 — `log/local_superlink_1pc_test/`, `2026-11-27`):**
+  - Script đóng gói & chạy trên 2 laptop qua Wi-Fi/LAN: `CHAY_FLOWER_DOC_LAP_MAY1.bat`, `CHAY_FLOWER_DOC_LAP_MAY2.bat`, `scripts/build_flower_deploy_package.py`. Gói zip cho Máy 2 chạy được mà không cần cài môi trường: `tmp/flower_deploy_laptop2.zip` (dựng lại ngày `2026-11-28` theo commit `3e592d931`, `260.368.021` byte, SHA-256 `184ad181…`, gồm `199` tệp mã/dữ liệu riêng của `client_01` và `25.704` tệp Python 3.11 / `flwr 1.36.0` / `torch` portable).
+  - **Sửa ngày `2026-11-28` (commit `3e592d931`):**
+    - Mô hình khởi đầu lấy trọng số ImageNet (`pretrained-init = true`, máy chủ gửi xuống mọi client), mỗi vòng học `local_epochs = 2`.
+    - Log client có thêm `machine_id` (8 ký tự đầu SHA-256 của tên máy, không ghi tên máy). Log máy chủ có thêm `init` và `server_machine_id`.
+  - **Lệnh chạy** (Máy 1 tự tạo cấu hình kết nối `local-deployment` trong `tmp/flwr_home/config.toml`):
+    - Máy 1: `CHAY_FLOWER_DOC_LAP_MAY1.bat fedavg 5` (hoặc `fedprox 5`). Tệp này chạy `flower-superlink --insecure --isolation subprocess --fleet-api-address 0.0.0.0:9092 --control-api-address 0.0.0.0:9093`, rồi `flower-supernode --insecure --superlink 127.0.0.1:9092 --node-config "client-id=0 partition-dir='tmp/flower_mini/partition' ..."`, rồi `flwr run flower_deploy local-deployment --stream --run-config "num-server-rounds=5 local-epochs=2 proximal-mu=<0 | 0.01> seed=42 pretrained-init=true"`.
+    - Máy 2: `CHAY_FLOWER_DOC_LAP_MAY2.bat <IP Máy 1>`, tệp này chạy `flower-supernode --insecure --superlink <IP>:9092 --node-config "client-id=1 ..."`.
+- **Thử mã sau khi sửa, trên 1 máy (KHÔNG TÍNH LÀM BẰNG CHỨNG N4.4; `log/local_superlink_1pc_imagenet/`, `run_id = 15125945424859509309`, `2026-11-27T19:19–19:22Z`):**
+  - Chạy `flower-superlink` cùng 2 `flower-supernode` trên laptop 1: FedAvg 5 vòng, khởi tạo ImageNet, `local_epochs = 2`, `119` + `139` ảnh train, đánh giá trên `114` ảnh val. Cả hai client có cùng `machine_id = 49e644e6` vì chạy chung một máy.
+  - Độ chính xác trên tập kiểm định mini qua các vòng 0→5: `0,0175 → 0,1228 → 0,2719 → 0,3070 → 0,3772 → 0,4211` (macro-F1 `0,0121 → 0,3499`, loss `3,7285 → 2,5925`). Mỗi vòng khoảng `26–29 s`; mỗi chiều mỗi client truyền `6.275.944` byte.
+  - Kết luận: sau khi sửa, mô hình đã học được. Đây chỉ là bước thử mã trên một máy, số đo hai máy thật là Lượt B bên dưới.
+- **Lượt B: chạy lại trên 2 laptop thật với khởi tạo ImageNet: chưa làm** (cần có đủ hai máy). Khi chạy xong, log được gộp vào `log/flower_2laptop_lan_imagenet/` và thay mục này bằng số đo thật.
+- **Kết quả kiểm thử kỹ thuật trên 1 máy, bản đầu (CHỈ ĐỂ THỬ MÃ, KHÔNG TÍNH LÀM BẰNG CHỨNG N4.4 — `log/local_superlink_1pc_test/`, `2026-11-27`):**
   - Chạy `flower-superlink` + 2 `flower-supernode` trên cùng laptop 1 (`flwr 1.36.0`), 1 vòng FedAvg + 1 vòng FedProx (`proximal_mu = 0,01`), `local_epochs = 1`, dữ liệu thật (`119` + `139` ảnh train, đánh giá trên `114` ảnh val):
     - **Dung lượng truyền nhận đo từ log:** **`6.275.944` byte tensor mỗi chiều / mỗi client / mỗi vòng** (khớp chính xác mức lý thuyết 6,28 MB của MobileNetV3-Small `fp32`), kích thước đóng gói `.npy` trên dây truyền `6.307.176` byte; tổng 2 client một vòng `bytes_down_total = 12.551.888`, `bytes_up_total = 12.551.888`.
     - Chuỗi `recv_hash` / `send_hash` / `model_hash` khớp 100%, không lỗi gRPC; vòng FedAvg cho `model_hash = f134fd04…`, vòng FedProx (`μ = 0,01`) cho `model_hash = 8464e737…`.
-- **Kết quả lượt chạy thật trên 2 laptop qua Wi-Fi/LAN (`N4.4` — `log/flower_2laptop_lan/`, thực hiện `2026-11-28` lúc `00:04–00:16` giờ VN / `2026-11-27T17:04–17:16Z`):**
+- **Lượt A: chạy thật trên 2 laptop qua Wi-Fi/LAN, mô hình khởi tạo ngẫu nhiên (`N4.4`; `log/flower_2laptop_lan/`; `2026-11-28` lúc `00:04–00:16` giờ VN, tức `2026-11-27T17:04–17:16Z`; mã `flower_deploy/` ở commit `d1f12d604`):**
   - Thiết lập thực tế: `flwr 1.36.0`, `--insecure` qua Wi-Fi/LAN nội bộ; Máy 1 chạy `flower-superlink` (`0.0.0.0:9092–9093`) + `flower-supernode` Client `0` (`node_id = 908643358819995862`, `119` ảnh train); Máy 2 chạy từ gói portable `tmp/flower_deploy_laptop2.zip` kết nối tới Máy 1 với `flower-supernode` Client `1` (`node_id = 16554911047556334060`, `139` ảnh train). Đánh giá phía server trên `global_val.csv` (`114` ảnh `val`, `val_data_mode = "real"`, `0` ảnh test), `local_epochs = 1`, `seed = 42`.
   - **Lượt 1 — FedAvg 5 vòng (`proximal_mu = 0,0`, `run_id = 13304694897496769632`, tổng `349,30 s`, nguồn `server_run_13304694897496769632.jsonl`, `client_00_run_13304694897496769632.jsonl` & `client_01_run_13304694897496769632.jsonl`):**
     - Tất cả `5/5` vòng nhận đủ `2/2` phản hồi từ cả `node_id` Máy 1 (`client_id = 0`, `119` ảnh) và `node_id` Máy 2 (`client_id = 1`, `139` ảnh), tổng `258` ảnh/vòng, `0` lỗi; mỗi client truyền nhận đúng **`6.275.944` byte tensor/chiều/vòng** (`bytes_down_total = 12.551.888`, `bytes_up_total = 12.551.888`; kích thước `.npy` trên dây gRPC `6.307.176` byte/chiều/node). Chuỗi `recv_hash` của cả Client `0` lẫn Client `1` ở vòng `r` khớp 100% với `model_hash` vòng `r-1` của server.
@@ -187,7 +199,12 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 | `4` | `69,082` (`fit 67,872`) | `5,822` / `31,241` | `2,0475` / `2,5437` | `0,0263` | `0,0013` | `3,6376` | `2f5049b6…` |
 | `5` | `82,125` (`fit 80,916`) | `6,042` / `42,085` | `1,9573` / `2,4310` | `0,0263` | `0,0013` | `3,6376` | `d10f9d2b…` |
 
-  - **Ghi chú trung thực về phạm vi số liệu & tính độc lập 2 máy:** thời gian huấn luyện cục bộ trên Máy 2 (`28,1–42,1 s` cho `139` ảnh) chậm hơn rõ rệt so với Máy 1 (`5,7–6,3 s` cho `119` ảnh), xác nhận quá trình huấn luyện chạy thật trên hai phần cứng khác nhau qua mạng LAN. Do `MobileNetV3-Small` khởi tạo ngẫu nhiên (`weights=None`, `38` lớp) với bộ mini `258` ảnh chia `α = 0,1`, `local_epochs = 1` trong `5` vòng ngắn, độ chính xác trên tập kiểm định mini (`114` ảnh) giữ ở `0,0263` (`3/114` mẫu đúng) dù trọng số thay đổi thật qua từng vòng (`model_hash` khác nhau mỗi vòng). Đã thu và gộp đủ toàn bộ `6` tệp log (`server_run_*`, `client_00_run_*`, `client_01_run_*`) trong `log/flower_2laptop_lan/`. *(Còn ảnh chụp 2 laptop ngoài thực địa do thành viên bổ sung thêm vào `anh/` nếu cần.)*
+  - **Ghi chú về Lượt A:**
+    - Lượt A chứng minh phần hệ thống: 2 máy thật, 2 `node_id` khác nhau, đủ `2/2` phản hồi trong mỗi vòng, đúng số byte, chuỗi mã băm khớp. Thời gian học cục bộ của Máy 2 (`28,1–42,1 s` cho `139` ảnh) dài hơn Máy 1 (`5,7–6,3 s` cho `119` ảnh) nhiều lần, cho thấy hai client chạy trên hai phần cứng khác nhau.
+    - Lượt A **không** cho thấy mô hình học được. Mô hình khởi tạo ngẫu nhiên (`weights=None`) và chỉ học khoảng 20 bước SGD, nên đầu ra gần như đều trên 38 lớp: loss đứng ở `3,6376` (= ln 38) và độ chính xác đứng ở `0,0263` (`3/114`) suốt 5 vòng.
+    - Máy chủ vẫn nạp trọng số mới mỗi vòng (`model_hash` đổi, macro-F1 đổi từ `0,0014` xuống `0,0013`), nên đây không phải lỗi ghi log.
+    - Log của Lượt A chưa có `machine_id`; trường này được thêm từ commit `3e592d931`.
+    - Chưa có ảnh chụp hai máy đang chạy.
 
 ---
 
@@ -233,7 +250,7 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
   - Môi trường: CPU laptop x86_64 (16 luồng logic), `PyTorch 2.14.0+cpu`, quantization engine **`onednn`**.
   - 1 luồng: `fp32` median **`4,738 ms`** (p95 `5,544 ms`) vs `int8` median **`4,546 ms`** (p95 `5,489 ms`) → **tương đương**.
   - 4 luồng: `fp32` median **`5,753 ms`** (p95 `7,322 ms`) vs `int8` median **`5,906 ms`** (p95 `7,706 ms`) → **tương đương**.
-  - Ghi chú: cả trên thiết bị đích (VM Linux) lẫn máy phát triển, độ trễ suy luận 1 ảnh giữa `fp32` và `int8 dynamic Linear` là **tương đương** (chênh vài phần trăm milli-giây vì lượng tử hóa động chỉ áp dụng cho các lớp `Linear` ở phần đầu phân loại, toàn bộ các lớp tích chập `conv` vẫn chạy ở `fp32`; giá trị `int8` chủ yếu giảm dung lượng tệp checkpoint khoảng `30%`, từ `~6,5 MB` xuống `~4,36 MB`). Con số tham chiếu cũ trong báo cáo (`8,21` / `8,25 ms`) đo ở đợt trước cũng cho cùng kết luận tương đương này.
+  - Ghi chú: cả trên thiết bị đích (VM Linux) lẫn máy phát triển, độ trễ suy luận 1 ảnh giữa `fp32` và `int8 dynamic Linear` là **tương đương** (chênh vài phần trăm milli-giây vì lượng tử hóa động chỉ áp dụng cho các lớp `Linear` ở phần đầu phân loại, toàn bộ các lớp tích chập `conv` vẫn chạy ở `fp32`; giá trị `int8` chủ yếu giảm dung lượng tệp TorchScript khoảng `30%`, từ `6.239.798` byte (`fp32`) xuống `4.355.758` byte (`int8`), theo `INT8_E5_SUMMARY.json`). Con số tham chiếu cũ trong báo cáo (`8,21` / `8,25 ms`) đo ở đợt trước cũng cho cùng kết luận tương đương này.
 
 - **Đo đầu-cuối (end-to-end) một yêu cầu dự đoán trên web production (`scripts/web_model_check.py`, `log/web_model_check_prod_20261127.json`, đo `2026-11-27`):**
   - Phạm vi kiểm tra: **`59` ảnh** lấy từ **`20` ảnh PlantVillage `val` + `20` ảnh PlantDoc `val` + `19` ảnh mẫu gallery**, **0 ảnh từ tập `test`**.
@@ -246,7 +263,7 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 
 ### 2.6. Hướng dẫn tái lập phần web (`N5.4`)
 
-- **Đường dẫn tài liệu trong kho mã:** **`README.md` (Mục 1 & Mục 2)**, nhánh **`feat/int8-torchscript-pc-v3`**.
+- **Đường dẫn tài liệu trong kho mã:** **`README.md` (Mục 1 & Mục 2)**, nhánh **`feat/int8-torchscript-pc-v3`**. README sửa lần cuối ở commit **`d1f12d604`**, đã đẩy lên GitHub: `https://github.com/khanh51024/Federated-Learning-DoAn-TotNghiep/blob/d1f12d6047260f54d25e7bf01b2f93fb7dcc02aa/README.md`.
 - Nội dung đã cập nhật đủ theo đúng quy trình tái lập từ đầu trên máy mới:
   1. Tạo môi trường ảo Python `3.11` và cài đặt phụ thuộc (`pip install -r requirements.txt`).
   2. Kéo checkpoint `.pt` thật từ Git LFS (`git lfs install` && `git lfs pull`, kích thước thật `4,3–19,1 MB` mỗi tệp trong `artifacts/model_bundles/pc_v3_s42/`).
@@ -291,9 +308,9 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 | Giao diện Trình duyệt | `Chart.js`, `onnxruntime-web`, `Lucide boxes` | `4.4.1`, `1.20.1`, `1.59.0` | `MIT` (`Chart.js`, `onnxruntime-web`), `ISC` (`Lucide`) |
 
 - **Hạn chế đã biết & việc chưa hoàn tất của phần web:**
-  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** đã hoàn thành chạy thật cả 2 lượt 5 vòng `FedAvg` (`run_id = 13304694897496769632`) và 5 vòng `FedProx` (`run_id = 18246569550256757196`) giữa 2 laptop qua Wi-Fi/LAN và đã gộp đủ `6` tệp log (`server_run_*`, `client_00_run_*`, `client_01_run_*`) vào `log/flower_2laptop_lan/` (chỉ còn ảnh chụp 2 máy ngoài thực địa nếu muốn bổ sung vào `anh/`).
+  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** Lượt A đã chạy thật trên 2 laptop qua Wi-Fi/LAN (FedAvg `13304694897496769632`, FedProx `18246569550256757196`, đủ `6` tệp log). Lượt này dùng mô hình khởi tạo ngẫu nhiên nên độ chính xác không tăng. Lượt B (khởi tạo ImageNet, có `machine_id`) đã sửa mã và thử trên 1 máy, nhưng **chưa chạy trên 2 laptop**. Chưa có ảnh chụp hai máy đang chạy.
   2. **Trang Cộng đồng trên production:** đang ở `version 0`, phiên đóng (`"chưa chạy thật"` với người dùng ngoài, mới đo payload qua `e2e_community.py`).
   3. **Chưa có bộ phát hiện ngoài miền (OOD detector) riêng:** ảnh ngoài danh mục 38 lớp hoặc không phải lá vẫn được gán vào lớp gần nhất và chỉ có cờ `"is_uncertain"` dựa trên ngưỡng xác suất/margin.
-  4. **Chữ tĩnh ở thẻ giới thiệu đầu trang `index.html`:** dòng mô tả ngắn ở thẻ #1 phía đầu trang Chẩn đoán (`"Cả ba cùng xoay quanh FedAvg..."` / `"9 mô hình của đề tài, cùng một tập kiểm tra"`) vẫn còn câu chữ tổng quan cũ ở HTML tĩnh (khác với thẻ kết quả chính `#diag-primary` và bảng chi tiết đã đổi sang `SCAFFOLD` và `tập kiểm định`).
+  4. **Trang Chẩn đoán vẫn có vài chỗ nhắc FedAvg:** câu ghi chú dưới thư viện ảnh mẫu ("Mức nhận đúng tính theo... ở FedAvg") và tiêu đề trang Giới thiệu ("FedAvg đạt ...") vẫn lấy FedAvg làm mốc. Câu giới thiệu ba trang demo và chữ "tập kiểm tra" đã sửa trong bản `3e592d931`.
   5. **3 mô hình `FedProx`, `MOON`, `SCAFFOLD-BN`:** chưa nhập và chưa đối chiếu lại vào gói `pc_v3_s42`.
 - **Phân công thực hiện phần web:** **`[họ tên thành viên web điền tại đây]`**

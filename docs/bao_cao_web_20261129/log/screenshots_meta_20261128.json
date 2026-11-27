@@ -1,0 +1,62 @@
+{
+ "page_errors": [],
+ "logs": [
+  "http.200: https://datn.tranngochung.id.vn/api/inference/plantvillage",
+  "http.200: https://datn.tranngochung.id.vn/api/inference/all?explain=false"
+ ],
+ "captures": [
+  {
+   "file": "01_chan_doan_fp32.png",
+   "page": "https://datn.tranngochung.id.vn/#chan-doan",
+   "model": "SCAFFOLD · alpha=0.1 · seed=42 · fp32",
+   "captured_utc": "2026-11-27T19:28:01Z",
+   "image_source": "PlantVillage-Dataset/raw/color/Tomato___Bacterial_spot/ae7425b4-aaae-44e0-ae8e-19623a66ed70___GCREC_Bact.Sp 2958.JPG",
+   "image_sha256": "00022e991956630b8ae95e7575bda7a96e54b72615378f733db723e7103d4785",
+   "image_split": "train (PlantVillage, pv_pd_v3 train.jsonl)",
+   "primary_text": "SCAFFOLD · α = 0,1 · seed 42 · fp32\nfp32\nint8\n\nKết quả chính · SCAFFOLD · α = 0,1 · seed 42 · fp32\n\nLoại cây\nTomato\nNhóm\nBacterial spot không chắc\nXác suất dự đoán\n58,3%\nchưa hiệu chuẩn\n\nchưa biết nhãn\n\nBa nhóm có xác suất cao nhất\nTomato — Bacterial spot\n58,3%\nTomato — Septoria leaf spot\n38,8%\nTomato — Target Spot\n2,2%\n\nTập kiểm định 4.613 ảnh: độ chính xác 0,9207 · macro-F1 0,9013 · macro-F1 PlantDoc 0,4834 · PlantVillage 94,61% · PlantDoc 50,93%."
+  },
+  {
+   "file": "02_chan_doan_int8.png",
+   "page": "https://datn.tranngochung.id.vn/#chan-doan",
+   "model": "SCAFFOLD · alpha=0.1 · seed=42 · int8",
+   "captured_utc": "2026-11-27T19:28:04Z",
+   "image_source": "PlantVillage-Dataset/raw/color/Tomato___Bacterial_spot/ae7425b4-aaae-44e0-ae8e-19623a66ed70___GCREC_Bact.Sp 2958.JPG",
+   "image_sha256": "00022e991956630b8ae95e7575bda7a96e54b72615378f733db723e7103d4785",
+   "image_split": "train (PlantVillage, pv_pd_v3 train.jsonl)",
+   "primary_text": "SCAFFOLD · α = 0,1 · seed 42 · int8\nfp32\nint8\n\nKết quả chính · SCAFFOLD · α = 0,1 · seed 42 · int8\n\nLoại cây\nTomato\nNhóm\nBacterial spot không chắc\nXác suất dự đoán\n57,8%\nchưa hiệu chuẩn\n\nchưa biết nhãn\n\nBa nhóm có xác suất cao nhất\nTomato — Bacterial spot\n57,8%\nTomato — Septoria leaf spot\n39,3%\nTomato — Target Spot\n2,2%\n\nTập kiểm định 4.613 ảnh: độ chính xác 0,9220 · macro-F1 0,9035 · macro-F1 PlantDoc 0,4844 · PlantVillage 94,75% · PlantDoc 50,93%.\n\nint8 động, chỉ lớp Linear (classifier); các lớp conv vẫn fp32. Số đo validation của mục này là của chính tệp int8. Bản nén của SCAFFOLD. Dùng để minh họa nén mô hình: tệp nhỏ hơn khoảng 30%, tốc độ suy luận tương đương bản fp32. Không có Grad-CAM cho bản này."
+  },
+  {
+   "file": "02b_mo_hinh_ngoai_plantvillage.png",
+   "page": "https://datn.tranngochung.id.vn/#chan-doan (tab PlantVillage)",
+   "model": "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+   "captured_utc": "2026-11-27T19:28:06Z",
+   "image_source": "PlantVillage-Dataset/raw/color/Tomato___Bacterial_spot/ae7425b4-aaae-44e0-ae8e-19623a66ed70___GCREC_Bact.Sp 2958.JPG",
+   "image_sha256": "00022e991956630b8ae95e7575bda7a96e54b72615378f733db723e7103d4785",
+   "image_split": "train (PlantVillage, pv_pd_v3 train.jsonl)"
+  },
+  {
+   "file": "03_so_sanh_mo_hinh.png",
+   "page": "https://datn.tranngochung.id.vn/#ket-qua",
+   "model": "13 mô hình trên tập kiểm định 4.613 ảnh",
+   "captured_utc": "2026-11-27T19:28:09Z"
+  },
+  {
+   "file": "04_cong_dong.png",
+   "page": "https://datn.tranngochung.id.vn/#hoc-lien-ket",
+   "model": "Lớp cuối của FedAvg PC v3 (phiên đóng, version 0)",
+   "captured_utc": "2026-11-27T19:28:12Z"
+  },
+  {
+   "file": "05_do_qua_mang.png",
+   "page": "https://datn.tranngochung.id.vn/#flower",
+   "model": "Lịch sử đo Flower trên trang công khai",
+   "captured_utc": "2026-11-27T19:28:15Z"
+  },
+  {
+   "file": "06_pham_vi_bang_chung.png",
+   "page": "https://datn.tranngochung.id.vn/#phu-luc",
+   "model": "validation_only / phạm vi bằng chứng",
+   "captured_utc": "2026-11-27T19:28:19Z"
+  }
+ ]
+}

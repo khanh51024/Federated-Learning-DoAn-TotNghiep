@@ -1,6 +1,6 @@
 # PROJECT STATUS — Federated Learning PlantVillage
 
-> **Cập nhật lúc:** 2026-11-27 21:50 · sinh tự bởi `scripts/update_status.py`
+> **Cập nhật lúc:** 2026-11-28 02:39 · sinh tự bởi `scripts/update_status.py`
 > **Đánh giá hiện tại:** DEMO KỸ THUẬT DÙNG ĐƯỢC — CHƯA nghiệm thu khoa học (7 mục BLOCKED cần dữ liệu/máy train, 4 mục kỹ thuật chưa XONG)
 >
 > File này là nguồn thống kê DUY NHẤT về tiến độ. Checklist do máy chấm từ sự thật trên đĩa;
@@ -34,7 +34,7 @@
 | 8 | Chốt một protocol khoa học cho mỗi thí nghiệm | ✅ XONG | mỗi protocol (scratch GĐ2 cục bộ / bundle mixed pretrained) có mục riêng trong EXPERIMENT_PROTOCOL.md |
 | 9 | Test không ghi đè artifact đang track | ✅ XONG | test không tham chiếu artifacts/checkpoints/metrics (dùng tmp_path) |
 | 10 | Dependency khai báo một nơi (pyproject = requirements) | ✅ XONG | 17 dependency trùng giữa pyproject.toml và requirements.txt; ghim cũ nằm ở legacy/pyproject.toml |
-| 11 | Full tests pass trên mã nguồn hiện tại | ⬜ CHƯA | kết quả cũ (2026-11-27T18:48:37) không còn khớp mã nguồn hiện tại — chạy lại --full-gates |
+| 11 | Full tests pass trên mã nguồn hiện tại | ⬜ CHƯA | technical_acceptance=fail; nhóm lỗi: ['other_tests'] |
 | 12 | Kiểm chứng provenance & checkpoint canonical | ⛔ BLOCKED | provenance=unverified; lỗi: ['fedavg_checkpoint_missing', 'centralized_checkpoint_missing'] |
 | 13 | Audit leakage theo từng run | ⛔ BLOCKED | chưa có artifacts/release_leakage_audit.json: máy không có dataset để audit split của release |
 | 14 | Đánh giá PlantDoc theo từng lớp (từ số công bố) | ✅ XONG | PlantDoc phủ 13/38 lớp; 5 lớp recall<50% (97/269 ảnh); FedAvg tệ hơn Centralized ở 6/13 lớp (số công bố, đã kiểm nhất quán; xem mục 5) |
@@ -115,7 +115,7 @@ Xin nhóm train bộ logit/tập calibration của gói, hoặc quyết định 
 
 1. Không hardcode đường dẫn artifact — 11 chỗ hardcode đường dẫn artifacts/ (quét AST): ['scripts/demo_show.py:280', 'scripts/demo_show.py:274', 'scripts/demo_show.py:276', 'scripts/demo_show.py:278', 'scripts/demo_show.py:295']
 2. Dọn tài liệu mâu thuẫn — tài liệu ngoài danh mục: gốc=['YEU_CAU_THANH_VIEN_WEB_20261127 (1).md'] docs=['HUONG_DAN_DEMO_THU_CONG.md']
-3. Full tests pass trên mã nguồn hiện tại — kết quả cũ (2026-11-27T18:48:37) không còn khớp mã nguồn hiện tại — chạy lại --full-gates
+3. Full tests pass trên mã nguồn hiện tại — technical_acceptance=fail; nhóm lỗi: ['other_tests']
 4. Release sạch (mọi gate kỹ thuật XONG) — còn mục kỹ thuật chưa XONG: ['no_hardcode', 'docs_clean', 'full_tests']
 
 ## 4. Kết quả chuẩn theo họ (không trộn lẫn)
@@ -269,7 +269,7 @@ _Checkpoint synthetic smoke (accuracy 1.0 / 0.0263 do dữ liệu dummy). CẤM 
 |---|---|---|
 | Provenance checkpoint canonical | **unverified** | lỗi: fedavg_checkpoint_missing, centralized_checkpoint_missing |
 | Pre-demo check | **technical_demo_ready** | artifacts/pre_demo_check.json |
-| Final acceptance | technical **pass** / scientific **blocked** | 4 blocker khoa học — **CŨ**: mã nguồn đã đổi kể từ lần chạy |
+| Final acceptance | technical **fail** / scientific **blocked** | 0 blocker khoa học |
 | Network artifact | **CHƯA CÓ run mạng khoa học (artifact hiện tại là smoke kỹ thuật)** | artifacts/network_artifact_validation.json |
 | Danh mục checkpoint | **complete** | 160 file .pt, vô danh: 0 |
 
