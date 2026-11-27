@@ -1,0 +1,108 @@
+﻿{
+  "measured_at_utc": "2026-11-27T11:14:11.969087+00:00",
+  "bundle_id": "pc_v3_s42",
+  "fp32_model": {
+    "model_id": "scaffold",
+    "checkpoint_sha256": "4817fbaceff086a64d3af79484c761743baa64b917c5e595131070944927bb05",
+    "prepared": "torch.jit.trace + torch.jit.freeze"
+  },
+  "int8_model": {
+    "model_id": "scaffold_int8",
+    "checkpoint_sha256": "6e6ca73a2528726720563baad15c02982348769a89e27ab34960cde61a13a3e5",
+    "quantization": "dynamic_linear_qint8",
+    "prepared": "frozen dynamic Linear int8 TorchScript from active bundle"
+  },
+  "environment": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "cpu_model": "AMD EPYC 9J14 96-Core Processor",
+    "cpu_count_logical": 12,
+    "python": "3.11.17",
+    "torch": "2.14.1+cpu",
+    "quant_engine": "x86",
+    "supported_quant_engines": [
+      "qnnpack",
+      "onednn",
+      "x86",
+      "fbgemm"
+    ]
+  },
+  "protocol": {
+    "name": "E5",
+    "batch": 1,
+    "input": "1x3x224x224 randn(seed=0), preprocessing excluded",
+    "warmup": 20,
+    "timed": 200,
+    "threads": [
+      1,
+      4
+    ],
+    "seed": 0
+  },
+  "latency_ms_torchscript": {
+    "fp32": [
+      {
+        "threads": 1,
+        "actual_threads": 1,
+        "n": 200,
+        "median_ms": 2.7573410000000003,
+        "mean_ms": 2.7603782100000003,
+        "p90_ms": 2.7852609999999998,
+        "p95_ms": 2.80306905,
+        "min_ms": 2.719694,
+        "max_ms": 2.859746
+      },
+      {
+        "threads": 4,
+        "actual_threads": 4,
+        "n": 200,
+        "median_ms": 2.543291,
+        "mean_ms": 2.544838665,
+        "p90_ms": 2.5607069,
+        "p95_ms": 2.56628,
+        "min_ms": 2.510567,
+        "max_ms": 2.692753
+      }
+    ],
+    "int8": [
+      {
+        "threads": 1,
+        "actual_threads": 1,
+        "n": 200,
+        "median_ms": 2.685517,
+        "mean_ms": 2.68627405,
+        "p90_ms": 2.7005662,
+        "p95_ms": 2.70880565,
+        "min_ms": 2.660194,
+        "max_ms": 2.820927
+      },
+      {
+        "threads": 4,
+        "actual_threads": 4,
+        "n": 200,
+        "median_ms": 2.481413,
+        "mean_ms": 2.48092302,
+        "p90_ms": 2.4988040999999996,
+        "p95_ms": 2.5037721,
+        "min_ms": 2.452789,
+        "max_ms": 2.526811
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "threads": 1,
+      "int8_minus_fp32_median_ms": -0.07182400000000033,
+      "max_p90_minus_median_ms": 0.0279199999999995,
+      "equivalent_within_jitter": false,
+      "assessment": "int8 nhanh hon"
+    },
+    {
+      "threads": 4,
+      "int8_minus_fp32_median_ms": -0.0618780000000001,
+      "max_p90_minus_median_ms": 0.01741590000000004,
+      "equivalent_within_jitter": false,
+      "assessment": "int8 nhanh hon"
+    }
+  ]
+}

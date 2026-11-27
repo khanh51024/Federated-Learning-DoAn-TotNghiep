@@ -21,59 +21,86 @@ Hệ thống được tổ chức theo cấu trúc **Monorepo hoàn chỉnh**:
 
 ---
 
-## 1. Hướng Dẫn Cài Đặt & Chạy Nhanh (1-Click Quickstart)
+## 1. Hướng Dẫn Cài Đặt & Tái Lập Nhanh (Python 3.11)
 
-### Bước 1: Khởi tạo môi trường ảo
+### Bước 1: Tạo môi trường Python 3.11, cài thư viện và kéo tệp Git LFS
 ```powershell
-# Sử dụng uv hoặc python chuẩn (Python 3.11)
-python -m venv .venv
+# Tạo môi trường ảo Python 3.11 và cài đầy đủ phụ thuộc
+py -3.11 -m venv .venv
 .\.venv\Scripts\activate
-
-# Cài đặt dependencies
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+
+# Kéo các checkpoint .pt và tài sản ONNX/NPZ từ Git LFS (thiếu sẽ chỉ là tệp con trỏ ~130 byte)
+git lfs install
+git lfs pull
 ```
 
-> **Sau khi clone:** checkpoint `.pt` nằm ở Git LFS. Chạy `git lfs install` rồi `git lfs pull`; nếu thiếu, mỗi file chỉ nặng ~130 byte (con trỏ LFS)
-> và web từ chối nạp mô hình. Kiểm: `ls -l artifacts/branch_demo/20261003/*/checkpoint_best.pt` phải thấy 6 đến 19 MB mỗi file.
-> Ba tệp hợp đồng trong `artifacts/branch_demo/*/contract/` được ghim theo byte nên `.gitattributes` đã tắt đổi dòng cho chúng.
+> Kiểm nhanh sau `git lfs pull`: các checkpoint trong `artifacts/model_bundles/pc_v3_s42/*/*.pt` phải là tệp nhị phân thật (~4,3–19,1 MB mỗi tệp, không phải con trỏ LFS ~130 byte). Tài sản học cộng đồng (`artifacts/community_fl/{feature_model.onnx,base_head.npz,eval_features.npz,community_manifest.json}`) nằm ngoài Git và được sinh lại bởi `scripts/export_community_feature_model.py` và `scripts/build_community_eval_features.py` (hoặc tự chạy trong `scripts/swap_web_models.py --name pc_v3_s42 --validation-only`). Ba tệp hợp đồng trong `artifacts/model_bundles/*/contract/` được giữ nguyên byte qua `.gitattributes`.
 
-### Bước 2: Chạy toàn bộ kiểm thử tự động (Unit & Integration Tests)
-Chứng minh tính đúng đắn toán học của FedAvg ($n_k$), trích xuất trọng số, tính toàn vẹn SHA-256 và luồng tích hợp 5 clients:
+### Bước 2: Nhập gói mô hình PC v3 và đồng bộ registry (tái lập từ gói PC gốc)
+Repository đã kèm sẵn gói đang dùng (`artifacts/active_bundle.json` -> `artifacts/model_bundles/pc_v3_s42`, 13 mô hình gồm 9 bản `fp32` và 4 bản `int8` động chỉ lớp Linear, `evidence_scope = validation_only`). Khi nhập lại từ gói giao của nhóm train PC (`pc_v3_ket_qua`):
 ```powershell
-python -m pytest tests/test_fedavg.py tests/test_model.py tests/test_parameters.py tests/test_partition.py tests/test_integration.py -v
+python scripts/import_pc_package.py --package ..\pc-v3-ket-qua\pc_v3_ket_qua --name pc_v3_s42 --report-dir ..\pc-v3-ket-qua\pc_v3_ket_qua\kiem_lai_web
+python scripts/swap_web_models.py --name pc_v3_s42 --validation-only
 ```
-
-### Bước 3: Huấn luyện mô hình tập trung (Centralized Baseline)
+Chỉ dựng lại danh mục và kiểm cổng `web_visible` trên gói sẵn có:
 ```powershell
-# Chạy smoke test nhanh (1 epoch)
-python -m src.centralized.train --smoke --epochs 1
-
-# Hoặc huấn luyện đầy đủ
-python -m src.centralized.train --epochs 10 --batch-size 32 --lr 0.01
+python scripts/build_registry.py
 ```
 
-### Bước 4: Huấn luyện Federated Learning (FedAvg Simulation)
-```powershell
-# Chạy mô phỏng 5 clients x 2 communication rounds
-python -m src.federated.server_app --smoke --rounds 2 --num-clients 5
-```
-
-### Bước 5: Khởi động Giao diện Web Dashboard & Chẩn Đoán Ảnh
+### Bước 3: Khởi động Giao diện Web Dashboard & Chẩn Đoán Ảnh
 ```powershell
 python -m uvicorn web.app:app --host 0.0.0.0 --port 8088
 ```
-Truy cập trình duyệt tại: **`http://localhost:8088`** để xem báo cáo (5 chương), hai trang demo và phụ lục (chi tiết trong [docs/WEB_DEMO_GD1_GD2.md](docs/WEB_DEMO_GD1_GD2.md)):
+Mở trình duyệt tại: **`http://localhost:8088`** để xem báo cáo (5 chương), hai trang demo và phụ lục (chi tiết trong [docs/WEB_DEMO_GD1_GD2.md](docs/WEB_DEMO_GD1_GD2.md)):
 Báo cáo (đọc theo thứ tự):
 1. **Giới thiệu**: bài toán, ba câu hỏi nghiên cứu, kết quả chính.
-2. **Dữ liệu**: hai nguồn ảnh, tập học/kiểm tra/giữ riêng, mỗi client giữ phần nào của 38 nhóm; 12 cách chia dữ liệu.
-3. **Phương pháp**: ba cách huấn luyện, thuật toán FedAvg, thiết lập thí nghiệm, cách đánh giá.
+2. **Dữ liệu**: hai nguồn ảnh, tập học/kiểm định/giữ riêng, mỗi client giữ phần nào của 38 nhóm; 12 cách chia dữ liệu.
+3. **Phương pháp**: ba cách huấn luyện, thuật toán FedAvg/SCAFFOLD, thiết lập thí nghiệm, cách đánh giá.
 4. **Kết quả**: bảng các mô hình của gói đang dùng (gói PC v3: 9 mô hình kèm 4 bản nén int8), phân tích lỗi; các mục cần tập kiểm thử (tập giữ riêng, khoảng tin cậy, độ tin cậy xác suất đã hiệu chuẩn) chỉ có khi gói có số đó.
 5. **Kết luận**: trả lời câu hỏi nghiên cứu, hạn chế, hướng phát triển.
 
-Demo: **Chẩn đoán ảnh** (một ảnh qua ba cách nhận diện ngang hàng: Local only, PlantVillage, Cộng đồng; các mô hình của đồ án (gói PC v3: 9 mô hình kèm 4 bản nén int8) nằm sau nút "Tổng hợp"; đúng/sai và lý do, Grad-CAM) và **Học phân tán** (tham gia như một client thật từ trình duyệt, xem trọng số và độ trễ từng vòng, tải trọng số).
+Demo: **Chẩn đoán ảnh** (SCAFFOLD làm mô hình chính với chuyển đổi `fp32` / `int8`, kèm ba cách nhận diện Local only, PlantVillage ngoài, Cộng đồng; tổng hợp 9 mô hình `fp32` + 4 bản `int8` động chỉ lớp Linear; Grad-CAM) và **Cộng đồng tham gia** (huấn luyện lớp cuối trong trình duyệt qua Web Worker, `~38.950` tham số).
 
-**Phụ lục kỹ thuật** (liên kết ở chân trang): kiểm chứng số liệu, mã băm mô hình, và chạy thử Flower 5 client trên máy này để kiểm chứng hệ thống.
+**Phụ lục kỹ thuật** (liên kết ở chân trang): kiểm chứng số liệu, mã băm mô hình và kiểm thử hệ thống trên máy chủ.
 
+### Bước 4: Chạy kiểm thử tự động & cổng nghiệm thu (Windows / Linux)
+Đặt `OMP_NUM_THREADS=1` để ổn định khi chạy PyTorch/TorchScript song song trên CPU:
+```powershell
+$env:OMP_NUM_THREADS = "1"
+python -m pytest -q
+
+# Chạy toàn bộ cổng registry, provenance, đồng bộ docs và full test suite (sinh artifacts/final_acceptance.json):
+python scripts/update_status.py --full-gates
+```
+Kiểm riêng bộ test web, lõi FedAvg và Flower độc lập (chạy trực tiếp trên bản clone sạch chỉ cần `git lfs pull`, không đòi hỏi bộ ảnh ngoài):
+```powershell
+$env:OMP_NUM_THREADS = "1"
+python -m pytest tests/test_fedavg.py tests/test_model.py tests/test_parameters.py tests/test_partition.py tests/test_flower_deploy.py tests/test_web_static_frontend.py tests/test_web_bundle_metadata.py tests/test_published_demo_evidence.py tests/test_int8_torchscript.py -v
+```
+*(Ghi chú: `tests/test_integration.py`, `tests/test_demo_server_contract.py` và một phần bộ kiểm thử đầy đủ trong `update_status.py --full-gates` cần thêm thư mục dữ liệu phân hoạch `data/partitions_stage2_scratch_v3/` không nằm trong Git.)*
+
+### Bước 5: Chạy Flower độc lập (`flower_deploy/`) bằng `SuperLink` / `SuperNode` (`flwr 1.36.0`)
+Triển khai MobileNetV3-Small trên hai máy vật lý (hoặc 2 `flower-supernode` trong LAN, cờ `--insecure` dùng nội bộ LAN):
+```powershell
+# 1. Tạo phân hoạch mini non-IID Dirichlet (alpha = 0,1) chỉ từ train (đánh giá bằng val, không dùng test):
+python scripts/make_mini_partition.py --clients 0,1 --out tmp/flower_mini
+
+# 2. Máy 1 (Server + Client 0): bật flower-superlink (9091-9093), flower-supernode client 0 và flwr run FedAvg (5 vòng)
+.\CHAY_FLOWER_DOC_LAP_MAY1.bat
+# Hoặc chạy FedProx (proximal_mu = 0,01): truyền --run-config "num-server-rounds=5 proximal-mu=0.01" khi gọi flwr run
+
+# 3. Máy 2 (Client 1 trên laptop 2): giải nén gói zip từ scripts/build_flower_deploy_package.py rồi chạy:
+.\CHAY_FLOWER_DOC_LAP_MAY2.bat <IP_LAN_MAY_1>
+```
+Log JSONL từng vòng được ghi tại `artifacts/flower_deploy_logs/server_run_*.jsonl` và `client_XX_run_*.jsonl`.
+
+### Bước 6: Huấn luyện Smoke Cục Bộ (tùy chọn)
+```powershell
+python -m src.centralized.train --smoke --epochs 1
+python -m src.federated.server_app --smoke --rounds 2 --num-clients 5
+```
 ---
 
 ## 2. Triển Khai Phân Tán Thực Tế Trên Nhiều Máy / Tiến Trình (Network Deployment)

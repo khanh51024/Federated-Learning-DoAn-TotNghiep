@@ -1,0 +1,58 @@
+EXIT: 0
+--- STDOUT ---
+  [OK ] trạng thái công khai: bật, mặc định ĐÓNG — {"enabled": true, "open": false, "version": 0}
+  [OK ] tách khỏi dữ liệu admin: không có token thì 401
+  [OK ] quản trị mở phiên
+  [OK ] giao diện nhận ra phiên đang mở
+  [OK ] ba client tham gia bằng ba mã riêng
+  [OK ] chọn nhóm trước: mọi ảnh thêm vào được gán sẵn nhóm đó — ['Orange___Haunglongbing_(Citrus_greening)', 'Orange___Haunglongbing_(Citrus_greening)', 'Orange___Haunglongbing_(Citrus_greening)']
+  [OK ] ô thêm ảnh bằng tiếng Việt (không còn 'Choose Files')
+  [OK ] cả ba client huấn luyện xong trong trình duyệt — 2.0 s (gồm tải mô hình)
+  [OK ] cả ba cập nhật được máy chủ nhận — Đã gửi. Máy chủ đã nhận cập nhật của bạn (độ lớn thay đổi 0,096). Vòng #1 đã gộp từ 3 người, 19 ảnh → phiên bản mới 1: độ chính xác giám sát 91,2% → 91,7%.
+  [OK ] vòng 1 gộp thành phiên bản 1 — {"rounds": 1, "accepted": 1, "rejected": 0}
+  [OK ] cả ba trình duyệt cùng thấy phiên bản mới v1
+  [OK ] cổng: độ chính xác giám sát v1 không thoái lui quá ngưỡng — v0 0.9116 → v1 0.9174
+  [OK ] head đầu độc: bị cắt chuẩn ở phía máy chủ — chuẩn gốc 385.5212, sau cắt 1.0
+  [OK ] đầu độc không làm mô hình hiện hành đổi trước khi đủ K
+  [OK ] không có yêu cầu nào tải ảnh lên — 6 POST, lớn nhất 208168 byte
+  [OK ] chỉ có đường /api/community nhận dữ liệu
+  [OK ] luồng chính không bị chặn lâu khi huấn luyện (Worker) — 0 long task, 0 ≥ 100 ms, dài nhất 0 ms
+  [OK ] không có lỗi console trong ba trang
+  [OK ] 320 px: không tràn ngang — lệch 0px
+  [OK ] dự đoán bằng mô hình cộng đồng (phiên bản 1) có so sánh với FedAvg của gói web — Orange___Haunglongbing_(Citrus_greening)
+  [OK ] trang quản trị: có CSP chặn script/style inline
+  [OK ] trang quản trị: mật khẩu sai bị từ chối bằng thông báo tiếng Việt
+  [OK ] trang quản trị: ô tài khoản có sẵn 'admin'
+  [OK ] trang quản trị: đúng mật khẩu nhưng sai tài khoản vẫn bị từ chối
+  [OK ] trang quản trị: đăng nhập đúng token, thấy phiên bản và vòng — v1 / Đang mở
+  [OK ] trang quản trị: nút mở/đóng phiên đổi đúng trạng thái trên máy chủ
+  [OK ] trang quản trị: lưu cấu hình K
+  [OK ] trang quản trị: đổi đơn vị phút → giây đúng
+  [OK ] trang quản trị: giá trị ngoài giới hạn bị chặn ở biểu mẫu, máy chủ không đổi — Số người mỗi vòng (K): nằm ngoài khoảng cho phép (2 – 1000).
+  [OK ] trang quản trị: tạo mã và hiển thị đúng 2 mã — ['N8VA5-STQEZ', 'D4WXD-DF5YK']
+  [OK ] trang quản trị: mã vừa tạo dùng được để vào phiên
+  [OK ] trang quản trị: ghi chú chứa HTML hiện như văn bản, không chạy mã
+  [OK ] trang quản trị: link tham gia có mã và trỏ trang Học phân tán — http://127.0.0.1:59825/?code=N8VA5-STQEZ#hoc-lien-ket
+  [OK ] trang quản trị: thu hồi mã
+  [OK ] link tham gia: điền sẵn mã và xóa mã khỏi URL — http://127.0.0.1:59825/#hoc-lien-ket
+  [OK ] trang quản trị: tải lại vẫn giữ đăng nhập trong tab
+  [OK ] trang quản trị: ghi nhớ trên máy, tab mới vào thẳng không cần nhập token
+  [OK ] trang quản trị: đăng xuất xóa token khỏi tab và khỏi bộ nhớ máy
+  [OK ] trang quản trị: bỏ chọn ghi nhớ thì không lưu vào bộ nhớ máy
+  [OK ] trang quản trị: link #token= không còn được nhận và không lưu mật khẩu — http://127.0.0.1:59825/quan-tri
+  [OK ] trang quản trị: 320 px không tràn ngang — lệch 0px
+  [OK ] trang quản trị: không có lỗi console
+  [OK ] huấn luyện: không đăng nhập bị 401 (Centralized)
+  [OK ] huấn luyện: không đăng nhập bị 401 (Flower)
+  [OK ] huấn luyện: không đăng nhập bị 401 (Dừng)
+  [OK ] huấn luyện: đã đăng nhập nhưng vượt trần epoch bị 422, không có job nào chạy — {'detail': 'Số epoch: máy chủ này chỉ cho tối đa 10 (bạn chọn 11).'}
+  [OK ] huấn luyện: /api/status nêu cần quyền quản trị và các trần — {"max_centralized_epochs": 10, "max_rounds": 10, "max_local_epochs": 3, "max_seconds": 900, "starts_per_10_min": 6}
+  [OK ] phụ lục D: chưa đăng nhập thì hiện khung 'Cần quyền quản trị' kèm liên kết
+  [OK ] phụ lục D: bấm Bắt đầu khi chưa đăng nhập không gửi yêu cầu nào lên máy chủ — []
+  [OK ] phụ lục D: trần số vòng/epoch từ máy chủ được áp lên ô nhập
+  [OK ] phụ lục D: đăng nhập ở tab quản trị thì khung khóa tự biến mất (không cần tải lại)
+  [OK ] không có vi phạm CSP trong mọi trang đã mở
+
+52/52 kiểm tra đạt
+
+--- STDERR ---

@@ -1,0 +1,105 @@
+{
+  "measured_at_utc": "2026-11-27T10:55:38.065966+00:00",
+  "bundle_id": "pc_v3_s42",
+  "fp32_model": {
+    "model_id": "scaffold",
+    "checkpoint_sha256": "4817fbaceff086a64d3af79484c761743baa64b917c5e595131070944927bb05",
+    "prepared": "torch.jit.trace + torch.jit.freeze"
+  },
+  "int8_model": {
+    "model_id": "scaffold_int8",
+    "checkpoint_sha256": "6e6ca73a2528726720563baad15c02982348769a89e27ab34960cde61a13a3e5",
+    "quantization": "dynamic_linear_qint8",
+    "prepared": "frozen dynamic Linear int8 TorchScript from active bundle"
+  },
+  "environment": {
+    "os": "Windows",
+    "arch": "AMD64",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cpu_count_logical": 16,
+    "python": "3.11.9",
+    "torch": "2.14.0+cpu",
+    "quant_engine": "onednn",
+    "supported_quant_engines": [
+      "onednn"
+    ]
+  },
+  "protocol": {
+    "name": "E5",
+    "batch": 1,
+    "input": "1x3x224x224 randn(seed=0), preprocessing excluded",
+    "warmup": 20,
+    "timed": 200,
+    "threads": [
+      1,
+      4
+    ],
+    "seed": 0
+  },
+  "latency_ms_torchscript": {
+    "fp32": [
+      {
+        "threads": 1,
+        "actual_threads": 1,
+        "n": 200,
+        "median_ms": 4.73785,
+        "mean_ms": 4.7967415,
+        "p90_ms": 5.32609,
+        "p95_ms": 5.5442350000000005,
+        "min_ms": 4.0352,
+        "max_ms": 6.7307
+      },
+      {
+        "threads": 4,
+        "actual_threads": 4,
+        "n": 200,
+        "median_ms": 5.75305,
+        "mean_ms": 5.8271749999999995,
+        "p90_ms": 6.8865799999999995,
+        "p95_ms": 7.3221099999999995,
+        "min_ms": 4.3452,
+        "max_ms": 8.6798
+      }
+    ],
+    "int8": [
+      {
+        "threads": 1,
+        "actual_threads": 1,
+        "n": 200,
+        "median_ms": 4.5461,
+        "mean_ms": 4.6065465,
+        "p90_ms": 5.08969,
+        "p95_ms": 5.488915,
+        "min_ms": 4.0134,
+        "max_ms": 6.3422
+      },
+      {
+        "threads": 4,
+        "actual_threads": 4,
+        "n": 200,
+        "median_ms": 5.90635,
+        "mean_ms": 6.052311499999999,
+        "p90_ms": 7.32651,
+        "p95_ms": 7.706409999999998,
+        "min_ms": 4.4793,
+        "max_ms": 9.3867
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "threads": 1,
+      "int8_minus_fp32_median_ms": -0.19174999999999986,
+      "max_p90_minus_median_ms": 0.5882399999999999,
+      "equivalent_within_jitter": true,
+      "assessment": "tuong duong"
+    },
+    {
+      "threads": 4,
+      "int8_minus_fp32_median_ms": 0.15329999999999977,
+      "max_p90_minus_median_ms": 1.42016,
+      "equivalent_within_jitter": true,
+      "assessment": "tuong duong"
+    }
+  ]
+}

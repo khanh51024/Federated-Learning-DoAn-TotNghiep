@@ -1,0 +1,109 @@
+{
+ "base_url": "https://datn.tranngochung.id.vn",
+ "protocol_id": "mixed_pv_pd_v3_pc_r4_seed42_validation",
+ "images": 59,
+ "generated_utc": "2026-11-27T11:15:49Z",
+ "request_failures": [],
+ "agreement": {
+  "compared": 413,
+  "mismatches": 0,
+  "rate": 0.0,
+  "near_ties_margin_lt_0_01": 0,
+  "examples": []
+ },
+ "accuracy_via_web": {
+  "plantvillage": {
+   "images": 20,
+   "centralized": 1.0,
+   "fedavg": 0.95,
+   "local_00": 0.5,
+   "local_01": 0.5,
+   "local_02": 0.35,
+   "local_03": 0.5,
+   "local_04": 0.65
+  },
+  "plantdoc": {
+   "images": 20,
+   "centralized": 0.65,
+   "fedavg": 0.4,
+   "local_00": 0.1,
+   "local_01": 0.2,
+   "local_02": 0.25,
+   "local_03": 0.3,
+   "local_04": 0.25
+  },
+  "field_other": {
+   "images": 0,
+   "centralized": 0.0,
+   "fedavg": 0.0,
+   "local_00": 0.0,
+   "local_01": 0.0,
+   "local_02": 0.0,
+   "local_03": 0.0,
+   "local_04": 0.0
+  },
+  "plantwild": {
+   "images": 0,
+   "centralized": 0.0,
+   "fedavg": 0.0,
+   "local_00": 0.0,
+   "local_01": 0.0,
+   "local_02": 0.0,
+   "local_03": 0.0,
+   "local_04": 0.0
+  }
+ },
+ "crop_filter": {
+  "images": 10,
+  "violations": 0,
+  "accuracy_without": {
+   "centralized": 0.9,
+   "fedavg": 0.7,
+   "local_00": 0.3,
+   "local_01": 0.1,
+   "local_02": 0.2,
+   "local_03": 0.4,
+   "local_04": 0.5
+  },
+  "accuracy_with": {
+   "centralized": 0.9,
+   "fedavg": 0.8,
+   "local_00": 0.5,
+   "local_01": 0.4,
+   "local_02": 0.4,
+   "local_03": 0.7,
+   "local_04": 0.5
+  }
+ },
+ "gradcam": {
+  "images": 3,
+  "problems": []
+ },
+ "edge_cases": {
+  "large_24mp_jpeg": {
+   "bytes": 1358749,
+   "status": 200,
+   "ms": 1587
+  },
+  "over_pixel_limit_48mp": {
+   "bytes": 151184,
+   "status": 413,
+   "detail": "Ảnh có 48 triệu điểm ảnh, vượt giới hạn 40 triệu. Hãy thu nhỏ ảnh trước khi tải lên."
+  },
+  "over_10mb": {
+   "status": 413,
+   "detail": "Ảnh vượt giới hạn 10 MB. Hãy chọn ảnh nhỏ hơn."
+  },
+  "not_an_image": {
+   "status": 400,
+   "detail": "File tải lên không phải là ảnh hợp lệ"
+  }
+ },
+ "timing_ms": {
+  "predict_median": 167.5,
+  "predict_p95": 253.3,
+  "round_trip_median": 448,
+  "round_trip_p95": 688
+ },
+ "problems": []
+}

@@ -1,0 +1,181 @@
+{
+  "generated_at": null,
+  "total_models": 24,
+  "web_visible_count": 14,
+  "published_demo_total": 13,
+  "published_demo_visible": 13,
+  "web_visible_ids": [
+    "web_centralized",
+    "web_centralized_sgd",
+    "web_fedavg",
+    "web_scaffold",
+    "web_local_00",
+    "web_local_01",
+    "web_local_02",
+    "web_local_03",
+    "web_local_04",
+    "web_centralized_int8",
+    "web_centralized_sgd_int8",
+    "web_fedavg_int8",
+    "web_scaffold_int8",
+    "plantvillage_traced_reference"
+  ],
+  "published_demo_checks": [
+    {
+      "model_id": "web_centralized",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Potato___Late_blight",
+        "top1_confidence_pct": 62.86
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_centralized_sgd",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Potato___Early_blight",
+        "top1_confidence_pct": 51.3
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_fedavg",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Corn_(maize)___healthy",
+        "top1_confidence_pct": 69.81
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_scaffold",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Corn_(maize)___healthy",
+        "top1_confidence_pct": 74.28
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_local_00",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Corn_(maize)___Common_rust_",
+        "top1_confidence_pct": 42.29
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_local_01",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Orange___Haunglongbing_(Citrus_greening)",
+        "top1_confidence_pct": 9.81
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_local_02",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Tomato___Late_blight",
+        "top1_confidence_pct": 17.26
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_local_03",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Apple___Apple_scab",
+        "top1_confidence_pct": 65.24
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_local_04",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Potato___Early_blight",
+        "top1_confidence_pct": 72.5
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_centralized_int8",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Potato___Late_blight",
+        "top1_confidence_pct": 63.29
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_centralized_sgd_int8",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Potato___Early_blight",
+        "top1_confidence_pct": 50.63
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_fedavg_int8",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Corn_(maize)___healthy",
+        "top1_confidence_pct": 71.92
+      },
+      "web_gate_failures": []
+    },
+    {
+      "model_id": "web_scaffold_int8",
+      "web_visible": true,
+      "checkpoint_status": "hash_verified",
+      "inference_test": {
+        "status": "pass",
+        "sample": "artifacts/sample_test_leaf.jpg",
+        "top1": "Corn_(maize)___healthy",
+        "top1_confidence_pct": 74.08
+      },
+      "web_gate_failures": []
+    }
+  ]
+}

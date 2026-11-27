@@ -1,0 +1,126 @@
+# Clean-Clone Reproducibility Check (2026-11-27)
+# 1) git clone . <CLEAN_CLONE> (auto-pulled 42 Git LFS files, 296.95 MiB)
+# 2) py -3.11 -m venv <CLEAN_CLONE>\.venv
+
+=== pip_install (exit=0, 283.0s) ===
+CMD: <CLEAN_CLONE>\.venv\Scripts\python.exe -m pip install -q -r requirements.txt
+STDOUT:
+
+STDERR:
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: <CLEAN_CLONE>\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+
+=== build_registry (exit=0, 29.0s) ===
+CMD: <CLEAN_CLONE>\.venv\Scripts\python.exe scripts/build_registry.py
+STDOUT:
+[build_registry] wrote artifacts/registry.json (21 models)
+[build_registry] rewrote artifacts/canonical_manifest.json (honest regeneration)
+
+STDERR:
+<CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+[W1127 18:35:53.000000000 Quantizer.cpp:116] Warning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (function operator ())
+<CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+
+
+=== pytest_offline_9_suites (clean_clone, exit=0) ===
+CMD: <CLEAN_CLONE>\.venv\Scripts\python.exe -m pytest tests/test_fedavg.py tests/test_model.py tests/test_parameters.py tests/test_partition.py tests/test_flower_deploy.py tests/test_web_static_frontend.py tests/test_web_bundle_metadata.py tests/test_published_demo_evidence.py tests/test_int8_torchscript.py -q
+........................................................................ [ 75%]
+.......................                                                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\typer\__init__.py:24
+  <CLEAN_CLONE>\.venv\Lib\site-packages\typer\__init__.py:24: DeprecationWarning: 'click.utils.get_binary_stream' is deprecated and will be removed in Click 9.0.
+    from click.utils import get_binary_stream as get_binary_stream
+
+.venv\Lib\site-packages\typer\__init__.py:25
+  <CLEAN_CLONE>\.venv\Lib\site-packages\typer\__init__.py:25: DeprecationWarning: 'click.utils.get_text_stream' is deprecated and will be removed in Click 9.0.
+    from click.utils import get_text_stream as get_text_stream
+
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <CLEAN_CLONE>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  <CLEAN_CLONE>\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_fedavg.py::test_aggregate_rejects_overflow_from_a_self_declared_num_examples
+  <CLEAN_CLONE>\src\federated\strategy.py:136: RuntimeWarning: overflow encountered in multiply
+    acc += (t_np.astype(np.float64) * n_k)
+
+tests/test_web_bundle_metadata.py::test_predict_published_and_models_api_expose_overall_alpha_seed_format
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+    warnings.warn(
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+  <CLEAN_CLONE>\tests\test_int8_torchscript.py:27: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    q = torch.ao.quantization.quantize_dynamic(model.eval(), {nn.Linear}, dtype=torch.qint8).eval()
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\ao\quantization\quantize.py:570: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    convert(model, mapping, inplace=True)
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_trace.py:1006: FutureWarning: `torch.jit.trace` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_trace.py:1145: FutureWarning: `torch.jit.trace_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_freeze.py:106: FutureWarning: `torch.jit.freeze` is deprecated. Please use `torch.compile` instead.
+    warnings.warn(
+
+tests/test_int8_torchscript.py::test_int8_torchscript_loads_from_hashed_bytes_and_gives_38_logits
+tests/test_int8_torchscript.py::test_int8_with_the_wrong_number_of_classes_is_refused
+tests/test_int8_torchscript.py::test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\.venv\Lib\site-packages\torch\jit\_serialization.py:89: FutureWarning: `torch.jit.save` is deprecated. Please switch to `torch.export`.
+    warnings.warn(
+
+tests/test_int8_torchscript.py::test_int8_end_to_end_in_a_bundle_copy
+  <CLEAN_CLONE>\tests\test_int8_torchscript.py:116: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    q = torch.ao.quantization.quantize_dynamic(model.eval(), {nn.Linear}, dtype=torch.qint8).eval()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+95 passed, 34 warnings in 14.91s
+EXIT=0
+
+=== uvicorn_smoke (ok=True, models=14) ===

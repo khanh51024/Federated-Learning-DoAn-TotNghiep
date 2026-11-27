@@ -1,0 +1,15 @@
+# CMD: OMP_NUM_THREADS=1 python scripts/update_status.py --full-gates
+# EXIT: 0
+
+[update_status] refresh registry + gates ...
+[build_registry] wrote artifacts/registry.json (24 models)
+[build_registry] rewrote artifacts/canonical_manifest.json (honest regeneration)
+[update_status] wrote PROJECT_STATUS.md
+[update_status] wrote artifacts/status_report.json
+
+--- STDERR ---
+<REPO_ROOT>\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+[W1127 18:39:20.000000000 Quantizer.cpp:116] Warning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (function operator ())
+<REPO_ROOT>\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
