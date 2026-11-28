@@ -168,7 +168,45 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
   - Chạy `flower-superlink` cùng 2 `flower-supernode` trên laptop 1: FedAvg 5 vòng, khởi tạo ImageNet, `local_epochs = 2`, `119` + `139` ảnh train, đánh giá trên `114` ảnh val. Cả hai client có cùng `machine_id = 49e644e6` vì chạy chung một máy.
   - Độ chính xác trên tập kiểm định mini qua các vòng 0→5: `0,0175 → 0,1228 → 0,2719 → 0,3070 → 0,3772 → 0,4211` (macro-F1 `0,0121 → 0,3499`, loss `3,7285 → 2,5925`). Mỗi vòng khoảng `26–29 s`; mỗi chiều mỗi client truyền `6.275.944` byte.
   - Kết luận: sau khi sửa, mô hình đã học được. Đây chỉ là bước thử mã trên một máy, số đo hai máy thật là Lượt B bên dưới.
-- **Lượt B: chạy lại trên 2 laptop thật với khởi tạo ImageNet: chưa làm** (cần có đủ hai máy). Khi chạy xong, log được gộp vào `log/flower_2laptop_lan_imagenet/` và thay mục này bằng số đo thật.
+- **Lượt B: chạy thật trên 2 laptop qua Wi-Fi/LAN, khởi tạo ImageNet (`N4.4`; `log/flower_2laptop_lan_imagenet/`; `2026-11-28` lúc `16:22–16:48` giờ VN, tức `09:22–09:48Z`; mã `flower_deploy/` ở commit `3e592d931`, Máy 2 đối chiếu MD5 khớp 4 tệp):**
+  - **Thiết lập:**
+    - `flwr 1.36.0`, `flower-superlink` + 2 `flower-supernode`, `--insecure` trên mạng LAN nội bộ.
+    - Máy 1 (laptop) chạy SuperLink, ServerApp và SuperNode client `0`: `machine_id = 49e644e6`, `node_id = 2028520568854337952`, `119` ảnh train.
+    - Máy 2 (laptop khác, cùng mạng Wi-Fi) chạy SuperNode client `1`: `machine_id = 73df948a`, `node_id = 18004479230938433461`, `139` ảnh train.
+    - Mỗi client chỉ có thư mục ảnh của chính nó. Máy chủ đánh giá trên `global_val.csv` (`114` ảnh val, không dùng ảnh test).
+    - `local_epochs = 2`, `seed = 42`, khởi tạo ImageNet do máy chủ gửi xuống.
+  - **Lệnh:**
+    - Máy 1: `flower-superlink --insecure --isolation subprocess --fleet-api-address 0.0.0.0:9092 --control-api-address 127.0.0.1:9093`, `flower-supernode --insecure --superlink 127.0.0.1:9092 --node-config "client-id=0 ..."` và `flwr run flower_deploy local-deployment --stream --run-config "num-server-rounds=5 local-epochs=2 proximal-mu=<0.0 | 0.01> seed=42 pretrained-init=true"`.
+    - Máy 2: `CHAY_FLOWER_DOC_LAP_MAY2.bat <IP Máy 1>`.
+  - **Kết quả theo vòng** (nguồn `server_run_*.jsonl`, bảng gộp `TOM_TAT_TUNG_VONG.csv`):
+
+| Lượt | `run_id` | Vòng | Độ chính xác val (114 ảnh) | Macro-F1 | Thời gian vòng (s) | Học cục bộ C0 / C1 (s) |
+|---|---|---:|---:|---:|---:|---|
+| FedAvg | `6980154151150636061` | 0 | `0,0175` | `0,0121` | — | — |
+| | | 1 | `0,1228` | `0,0911` | `131,0` | `4,5` / `52,6` |
+| | | 2 | `0,2719` | `0,2078` | `172,4` | `4,4` / `50,9` |
+| | | 3 | `0,3070` | `0,2489` | `177,0` | `4,3` / `54,8` |
+| | | 4 | `0,3684` | `0,2953` | `232,3` | `4,3` / `62,3` |
+| | | 5 | **`0,4211`** | `0,3489` | `188,6` | `5,0` / `56,7` |
+| FedProx μ = 0,01 | `8056128824731629896` | 0 | `0,0175` | `0,0121` | — | — |
+| | | 1 | `0,1228` | `0,0911` | `88,8` | `4,6` / `53,2` |
+| | | 2 | `0,2719` | `0,2071` | `91,2` | `4,6` / `52,4` |
+| | | 3 | `0,3070` | `0,2500` | `96,7` | `4,5` / `54,8` |
+| | | 4 | `0,3684` | `0,2953` | `118,1` | `4,5` / `65,1` |
+| | | 5 | **`0,4211`** | `0,3492` | `91,0` | `4,2` / `53,6` |
+
+  - **Đối chiếu log:**
+    - Mỗi vòng ở cả hai lượt đều nhận đủ `2/2` phản hồi.
+    - Mỗi chiều mỗi client truyền `6.275.944` byte tensor, tổng `12.551.888` byte mỗi chiều mỗi vòng.
+    - Ở mọi vòng, `recv_hash` của cả hai client bằng `model_hash` máy chủ ghi ở vòng trước.
+    - Số ảnh máy chủ ghi cho từng `node_id` khớp với log riêng của client.
+    - Giờ trong log client luôn đứng trước giờ máy chủ ghi kết thúc vòng.
+    - Không có lỗi hay mất kết nối.
+  - **Ghi chú:**
+    - Số này chỉ minh họa hệ thống (258 ảnh học, 114 ảnh đánh giá, 5 vòng), không so với các bảng kết quả chính.
+    - Với `μ = 0,01`, 2 epoch và 5 vòng, FedProx cho cùng độ chính xác như FedAvg; macro-F1 chỉ khác ở chữ số thứ ba (`0,3492` so với `0,3489`). Không kết luận thuật toán nào tốt hơn.
+    - Thời gian vòng của lượt FedAvg dài hơn FedProx vì lúc đó có thêm một lượt FedAvg trùng chạy song song: lệnh `flwr run` bị gửi hai lần (`run_id = 6986511768339723488`, `09:22–09:38Z`). Lượt trùng này cho kết quả giống hệt từng vòng (`0,0175 → 0,4211`), log cũng nằm trong cùng thư mục và có thể xem là bằng chứng chạy lặp lại cho cùng kết quả.
+    - Máy 2 học `139` ảnh mất khoảng `51–88 s` mỗi vòng, Máy 1 học `119` ảnh mất khoảng `4–7 s`, nên thời gian mỗi vòng chủ yếu là chờ Máy 2.
 - **Kết quả kiểm thử kỹ thuật trên 1 máy, bản đầu (CHỈ ĐỂ THỬ MÃ, KHÔNG TÍNH LÀM BẰNG CHỨNG N4.4 — `log/local_superlink_1pc_test/`, `2026-11-27`):**
   - Chạy `flower-superlink` + 2 `flower-supernode` trên cùng laptop 1 (`flwr 1.36.0`), 1 vòng FedAvg + 1 vòng FedProx (`proximal_mu = 0,01`), `local_epochs = 1`, dữ liệu thật (`119` + `139` ảnh train, đánh giá trên `114` ảnh val):
     - **Dung lượng truyền nhận đo từ log:** **`6.275.944` byte tensor mỗi chiều / mỗi client / mỗi vòng** (khớp chính xác mức lý thuyết 6,28 MB của MobileNetV3-Small `fp32`), kích thước đóng gói `.npy` trên dây truyền `6.307.176` byte; tổng 2 client một vòng `bytes_down_total = 12.551.888`, `bytes_up_total = 12.551.888`.
@@ -308,7 +346,7 @@ Toàn bộ ảnh chụp được ghi nhận bằng **Chromium headless `1920 × 
 | Giao diện Trình duyệt | `Chart.js`, `onnxruntime-web`, `Lucide boxes` | `4.4.1`, `1.20.1`, `1.59.0` | `MIT` (`Chart.js`, `onnxruntime-web`), `ISC` (`Lucide`) |
 
 - **Hạn chế đã biết & việc chưa hoàn tất của phần web:**
-  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** Lượt A đã chạy thật trên 2 laptop qua Wi-Fi/LAN (FedAvg `13304694897496769632`, FedProx `18246569550256757196`, đủ `6` tệp log). Lượt này dùng mô hình khởi tạo ngẫu nhiên nên độ chính xác không tăng. Lượt B (khởi tạo ImageNet, có `machine_id`) đã sửa mã và thử trên 1 máy, nhưng **chưa chạy trên 2 laptop**. Chưa có ảnh chụp hai máy đang chạy.
+  1. **Flower độc lập 2 thiết bị thật (`N4.4`):** đã chạy thật trên 2 laptop qua Wi-Fi/LAN. Lượt A (khởi tạo ngẫu nhiên) không học được. Lượt B (khởi tạo ImageNet) học được: FedAvg và FedProx đều lên `42,11%` trên `114` ảnh val sau 5 vòng, đủ log của máy chủ và từng client, có `machine_id` riêng cho mỗi máy. Còn thiếu ảnh chụp hai máy đang chạy, nếu thành viên chưa bổ sung vào `anh/`.
   2. **Trang Cộng đồng trên production:** đang ở `version 0`, phiên đóng (`"chưa chạy thật"` với người dùng ngoài, mới đo payload qua `e2e_community.py`).
   3. **Chưa có bộ phát hiện ngoài miền (OOD detector) riêng:** ảnh ngoài danh mục 38 lớp hoặc không phải lá vẫn được gán vào lớp gần nhất và chỉ có cờ `"is_uncertain"` dựa trên ngưỡng xác suất/margin.
   4. **Trang Chẩn đoán vẫn có vài chỗ nhắc FedAvg:** câu ghi chú dưới thư viện ảnh mẫu ("Mức nhận đúng tính theo... ở FedAvg") và tiêu đề trang Giới thiệu ("FedAvg đạt ...") vẫn lấy FedAvg làm mốc. Câu giới thiệu ba trang demo và chữ "tập kiểm tra" đã sửa trong bản `3e592d931`.
