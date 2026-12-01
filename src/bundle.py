@@ -2,12 +2,11 @@
 
 Trước đây các giá trị này nằm rải rác thành hằng số (SHA release, "Centralized v6", 37.238 ảnh, 269/4.344...) ở hơn 40 chỗ, nên thay mô hình
 nghĩa là sửa từng chỗ. Nay:
-  * `artifacts/active_bundle.json` chỉ ra thư mục gói đang dùng (`{"bundle_dir": "artifacts/model_bundles/v4b_s42"}`); không có tệp thì dùng gói cũ;
+  * `artifacts/active_bundle.json` chỉ ra thư mục gói đang dùng (`{"bundle_dir": "artifacts/model_bundles/pc_v3_s42"}`); không có tệp thì dùng `DEFAULT_DIR`;
   * `<thư mục gói>/import_manifest.json` ghi toàn bộ nhận dạng của gói; mọi nơi đọc từ đó qua mô-đun này;
   * `scripts/swap_web_models.py` dựng gói từ các run, sinh lại báo cáo rồi mới đổi con trỏ (đổi lại con trỏ là lùi bản).
 
-Gói cũ (`artifacts/branch_demo/20261003`, nhập từ ba nhánh train) không có các trường mới trong manifest; giá trị mặc định của nó nằm ở `LEGACY_*` dưới đây
-và CHỈ ở đây.
+Manifest của gói đời trước không có các trường mới; giá trị mặc định khi thiếu trường nằm ở `LEGACY_*` dưới đây và CHỈ ở đây.
 """
 from __future__ import annotations
 
@@ -17,8 +16,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POINTER = "artifacts/active_bundle.json"
-LEGACY_DIR = "artifacts/branch_demo/20261003"
 BUNDLES_DIR = "artifacts/model_bundles"     # gói dựng từ các run (scripts/import_run_bundle.py)
+DEFAULT_DIR = f"{BUNDLES_DIR}/pc_v3_s42"   # gói dùng khi chưa có con trỏ
 
 LEGACY_PROTOCOL = "mixed_pv_pd_v3_pretrained_seed42_validation"
 LEGACY_RELEASE_DIR = "data/dataset_sources/mixed/pv_pd_v3"
@@ -41,12 +40,12 @@ def active_bundle_dir() -> str:
     """Thư mục gói đang dùng, tương đối so với gốc repo. Có tệp con trỏ mà sai thì trả đúng giá trị trong đó (web báo lỗi rõ ràng) thay vì lặng lẽ về gói cũ."""
     pointer = ROOT / POINTER
     if not pointer.is_file():
-        return LEGACY_DIR
+        return DEFAULT_DIR
     try:
         value = json.loads(pointer.read_text(encoding="utf-8")).get("bundle_dir")
     except (OSError, ValueError):
-        return LEGACY_DIR
-    return str(value).replace("\\", "/").strip("/") if value else LEGACY_DIR
+        return DEFAULT_DIR
+    return str(value).replace("\\", "/").strip("/") if value else DEFAULT_DIR
 
 
 def load_manifest(bundle_dir: str | Path | None = None) -> dict[str, Any]:

@@ -31,7 +31,7 @@ def sha(path: Path) -> str:
 
 
 def legacy_contract() -> Path:
-    return reg.abs_path(bundle.LEGACY_DIR) / "contract"
+    return reg.abs_path(bundle.active_bundle_dir()) / "contract"
 
 
 def legacy_classes() -> list[str]:

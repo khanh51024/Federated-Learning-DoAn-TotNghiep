@@ -4704,21 +4704,6 @@
   ],
   "artifact_groups": [
     {
-      "group_id": "branch_demo_inactive",
-      "role": "historical",
-      "description": "Gói mô hình cũ (Centralized v6, FedAvg v7, Local 00-04 từ ba nhánh train) không phải gói web đang dùng; giữ để lùi (swap_web_models.py --rollback)",
-      "paths": [
-        "artifacts/branch_demo/20261003/centralized/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/fedavg/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/local/client_00/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/local/client_01/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/local/client_02/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/local/client_03/checkpoint_best.pt",
-        "artifacts/branch_demo/20261003/local/client_04/checkpoint_best.pt"
-      ],
-      "count": 7
-    },
-    {
       "group_id": "kaggle_run_lfs_pointer",
       "role": "historical",
       "description": "Checkpoint run Kaggle canonical: chỉ còn con trỏ Git-LFS, bytes thật KHÔNG có trên máy (repo không có remote) — cần tải lại từ Kaggle",
@@ -4739,69 +4724,6 @@
         "results/fedavg/20260910_162528__label_skew__s42_t42__71bbb9b0__029aba62/round_0060.pt": "45b8d093c8a73343ebb20f7352481625b736ba8929a8bcce10f7e27af9ee2c93"
       },
       "count": 6
-    },
-    {
-      "group_id": "model_bundles_inactive",
-      "role": "historical",
-      "description": "Gói mô hình dựng từ run train_v4 nhưng không phải gói web đang dùng (artifacts/active_bundle.json); giữ để lùi hoặc thay lại",
-      "paths": [
-        "artifacts/model_bundles/pc_v3_a01_s42_int8/centralized_adamw/model_int8_dynamic_torchscript.pt",
-        "artifacts/model_bundles/pc_v3_a01_s42_int8/centralized_sgd/model_int8_dynamic_torchscript.pt",
-        "artifacts/model_bundles/pc_v3_a01_s42_int8/fedavg/model_int8_dynamic_torchscript.pt",
-        "artifacts/model_bundles/pc_v3_a01_s42_int8/scaffold/model_int8_dynamic_torchscript.pt",
-        "artifacts/model_bundles/v4b_s42/centralized/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/fedavg/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/local/client_00/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/local/client_01/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/local/client_02/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/local/client_03/checkpoint_best.pt",
-        "artifacts/model_bundles/v4b_s42/local/client_04/checkpoint_best.pt"
-      ],
-      "count": 11
-    },
-    {
-      "group_id": "report_experiments_smoke",
-      "role": "quarantined",
-      "description": "Run report_experiments mode=smoke (ảnh nhiễu ngẫu nhiên, accuracy 0.0263) — cấm dùng trong luận văn",
-      "paths": [
-        "artifacts/report_experiments/20260930_144815/centralized/checkpoints/centralized_best.pt",
-        "artifacts/report_experiments/20260930_144815/label01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_144815/label01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_144815/label1/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_144815/label1/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_144815/label100/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_144815/label100/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_144815/quantity01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_144815/quantity01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160443/centralized/checkpoints/centralized_best.pt",
-        "artifacts/report_experiments/20260930_160443/label01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160443/label01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160443/label1/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160443/label1/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160443/label100/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160443/label100/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160443/quantity01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160443/quantity01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160540/centralized/checkpoints/centralized_best.pt",
-        "artifacts/report_experiments/20260930_160540/label01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160540/label01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160540/label1/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160540/label1/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160540/label100/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160540/label100/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160540/quantity01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160540/quantity01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160642/centralized/checkpoints/centralized_best.pt",
-        "artifacts/report_experiments/20260930_160642/label01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160642/label01/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160642/label1/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160642/label1/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160642/label100/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160642/label100/checkpoints/fedavg_last.pt",
-        "artifacts/report_experiments/20260930_160642/quantity01/checkpoints/fedavg_best.pt",
-        "artifacts/report_experiments/20260930_160642/quantity01/checkpoints/fedavg_last.pt"
-      ],
-      "count": 36
     },
     {
       "group_id": "train_v4_runs",
@@ -4974,7 +4896,7 @@
   },
   "gates": {
     "provenance": {
-      "generated_at": "2026-12-01T10:20:55",
+      "generated_at": "2026-12-01T10:24:25",
       "status": "unverified",
       "critical_issues": [
         "fedavg_checkpoint_missing",
@@ -4986,7 +4908,7 @@
       "source": "artifacts/artifact_provenance_validation.json"
     },
     "pre_demo_check": {
-      "generated_at": "2026-12-01T10:21:00",
+      "generated_at": "2026-12-01T10:24:28",
       "overall": "technical_demo_ready",
       "source": "artifacts/pre_demo_check.json"
     },
@@ -5000,16 +4922,16 @@
       "source": "artifacts/final_acceptance.json"
     },
     "network_artifact": {
-      "generated_at": "2026-12-01T10:21:09",
+      "generated_at": "2026-12-01T10:24:36",
       "ok": false,
       "require_real_clients": false,
       "source": "artifacts/network_artifact_validation.json"
     },
     "checkpoint_catalog": {
       "status": "complete",
-      "total_pt_files": 160,
+      "total_pt_files": 106,
       "in_models": 21,
-      "in_groups": 139,
+      "in_groups": 85,
       "unclassified": [],
       "source": "quét đĩa (scripts/build_registry.py)"
     }

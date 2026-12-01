@@ -25,7 +25,7 @@ SOURCES = ["PlantVillage", "PlantVillage", "PlantDoc", "PlantDoc", "mendeley_x",
 def legacy_classes() -> list[str]:
     from scripts.import_branch_demo import classes_from_taxonomy
 
-    return classes_from_taxonomy(reg.abs_path(bundle.LEGACY_DIR) / "contract" / "taxonomy.py")
+    return classes_from_taxonomy(reg.abs_path(bundle.active_bundle_dir()) / "contract" / "taxonomy.py")
 
 
 def sha(path: Path) -> str:

@@ -1,7 +1,7 @@
 """Thay mô hình của web bằng các run mới trong MỘT lệnh, hoặc lùi về gói trước.
 
     python scripts/swap_web_models.py --runs runs/v4b --seed 42 --name v4b_s42 --label v4b      # thay
-    python scripts/swap_web_models.py --rollback artifacts/branch_demo/20261003                # lùi về gói cũ
+    python scripts/swap_web_models.py --rollback artifacts/model_bundles/<gói trước>           # lùi về gói đã có
 
 Mọi nhận dạng (release, tập validation, tên mô hình, giao thức train) nằm ở `import_manifest.json` của gói (src/bundle.py); lệnh này chỉ:
   1. nhập các run thành gói artifacts/model_bundles/<tên> (scripts/import_run_bundle.py) nếu gói chưa có;
@@ -179,9 +179,9 @@ def missing_modules() -> list[str]:
 def write_pointer(directory: str | None, previous: str | None = None) -> None:
     """`previous`: gói trước đó, để một lần thay bị gián đoạn (chạy tiếp bằng --from) vẫn lùi đúng về gói trước chứ không về chính nó."""
     pointer = ROOT / bundle.POINTER
-    if directory is None or directory.rstrip("/") == bundle.LEGACY_DIR:
+    if directory is None:
         if pointer.exists():
-            pointer.unlink()         # không có con trỏ = gói cũ (mặc định trong src/bundle.py)
+            pointer.unlink()         # không có con trỏ = bundle.DEFAULT_DIR
         return
     manifest = ROOT / directory / "import_manifest.json"
     pointer.write_text(json.dumps({"bundle_dir": directory, "manifest_sha256": sha256_file(manifest), "previous_bundle_dir": previous,
@@ -238,7 +238,7 @@ def swap(args: argparse.Namespace) -> int:
         print(f"[swap] --only/--from chỉ chạy khi gói {target_dir} đã được chọn (hiện là {current}); chạy lại không kèm hai tùy chọn đó", file=sys.stderr)
         return 1
     # gói sẽ lùi về khi lỗi: gói đang dùng; nếu đang tiếp tục một lần thay dở thì là gói trước đó ghi trong con trỏ
-    previous = (read_pointer().get("previous_bundle_dir") or bundle.LEGACY_DIR) if current == target_dir else current
+    previous = (read_pointer().get("previous_bundle_dir") or current) if current == target_dir else current
     log = ROOT / "tmp" / f"swap_{args.name}.log"
     log.parent.mkdir(exist_ok=True)
     log.write_text("", encoding="utf-8")
@@ -302,7 +302,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--name", help="tên gói (ví dụ v4b_s42)")
     parser.add_argument("--label", help="nhãn hiển thị cạnh tên mô hình (ví dụ v4b)")
-    parser.add_argument("--rollback", metavar="THƯ_MỤC_GÓI", help="lùi về gói đã có, ví dụ artifacts/branch_demo/20261003")
+    parser.add_argument("--rollback", metavar="THƯ_MỤC_GÓI", help="lùi về gói đã có, ví dụ artifacts/model_bundles/v4b_s42")
     parser.add_argument("--skip-slow", action="store_true")
     parser.add_argument("--skip", metavar="BƯỚC[,BƯỚC]", help="bỏ các bước này (báo cáo của chúng được gỡ khỏi chỗ web đọc, web báo chưa có)")
     parser.add_argument("--validation-only", action="store_true",

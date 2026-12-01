@@ -287,7 +287,7 @@ def import_runs(runs_dir: Path, seed: int, name: str, label: str, target: Path, 
     if sha256_file(release / "manifests" / "val.jsonl") != validation_sha:
         raise ValueError("val.jsonl khác mã băm trong release_manifest.json")
 
-    legacy = reg.abs_path(bundle.LEGACY_DIR) / "contract"
+    legacy = reg.abs_path(bundle.active_bundle_dir()) / "contract"     # hợp đồng (taxonomy, transform, models) dùng chung mọi gói
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = target.parent / f".{name}.staging"
     if staging.exists():
