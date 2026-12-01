@@ -1,6 +1,6 @@
 """Kiểm thử trải nghiệm người tham gia (Client FL) bằng trình duyệt thật: phần bổ sung cho scripts/e2e_community.py.
 
-Phủ các tình huống mà báo cáo review UI/UX 14/10/2026 (docs/UI_UX_REVIEW_2026-10-14.md, mục C) chỉ ra:
+Phủ các tình huống mà báo cáo review UI/UX 14/10/2026 chỉ ra:
   - phiên đóng: có hướng dẫn nhìn thấy, nút khóa có lý do, mã điền sẵn từ liên kết nói đúng tình trạng;
   - nút khóa luôn kèm lý do (chưa đủ ảnh, đã gửi cho vòng này) kể cả sau khi tải lại trang;
   - thanh bốn cột mốc và thông báo "đã gộp" cho người đã gửi (kể cả sau khi tải lại);

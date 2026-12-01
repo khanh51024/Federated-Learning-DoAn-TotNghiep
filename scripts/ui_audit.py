@@ -1,6 +1,6 @@
 """Đo giao diện web bằng Chromium thật: tràn ngang, chiều cao, cỡ chữ, số ảnh, axe-core, ảnh chụp và băm các API số liệu.
 
-Mục đích: có con số TRƯỚC/SAU cho mỗi đợt nâng cấp UI (docs/CropFed_FL_Ke_hoach_nang_cap_UI_UX_API_2026-10-14.docx) và chứng
+Mục đích: có con số TRƯỚC/SAU cho mỗi đợt nâng cấp UI và chứng
 minh số liệu khoa học không đổi (băm JSON của /api/compare, /api/evidence/*).
 
 Chạy:

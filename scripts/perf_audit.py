@@ -31,7 +31,7 @@ PROFILES = {
                "net": {"offline": False, "latency": 150, "downloadThroughput": 1.6 * 1024 * 1024 / 8, "uploadThroughput": 750 * 1024 / 8}},
     "desktop": {"width": 1440, "height": 900, "cpu": 1, "net": None},
 }
-# mục tiêu của kế hoạch (docs/CropFed_FL_Ke_hoach_nang_cap_UI_UX_API_2026-10-14.docx, UI-09)
+# mục tiêu của kế hoạch (UI-09)
 TARGETS = {"lcp_ms": 2500, "cls": 0.1}
 
 INIT_JS = """
