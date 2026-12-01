@@ -418,7 +418,7 @@ Nút **Nền tối / Nền sáng** ở góc trên bên phải: đổi giao diệ
 | Tab con | Nội dung | Dùng khi nào |
 |---|---|---|
 | **Tổng hợp** | 3 số lớn + biểu đồ + **bảng 7 mô hình** (Centralized AdamW, Centralized SGD, FedAvg, SCAFFOLD, 5 dòng Local-only) + lịch sử Centralized | **Cảnh C** — nơi có đầy đủ số để đọc |
-| **Tập giữ riêng và thống kê** | Chấm lại trên tập legacy 11.015 ảnh, kiểm tra trùng, thống kê kiểm định | Khi bị hỏi "số này có đẹp hơn thật không" |
+| **Tập giữ riêng và thống kê** | Bảng kiểm thử cuối P6 **của nhóm huấn luyện** (PD-172, PD-463, PlantVillage legacy, EXT-FINAL; TB ± SD giữa các hạt giống) + 4 phép so Holm; đồ án **không tự chạy lại** trên các tập này (quy tắc test mở một lần) | Khi bị hỏi "số này có đẹp hơn thật không" |
 | **Phân tích lỗi** | Nhóm bệnh PlantDoc, ma trận nhầm lẫn, dự đoán sai tự tin | Khi bị hỏi "sai ở đâu" |
 | **Độ tin cậy xác suất** | ECE, hiệu chỉnh nhiệt độ | Khi bị hỏi "nói 95% chắc thật không" |
 | **Ba cách nhận diện** | So 3 cách trên cùng tập, có chỉ số McNemar | Khi bị hỏi "khác biệt có thật không" |

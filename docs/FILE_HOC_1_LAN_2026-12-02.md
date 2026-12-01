@@ -415,7 +415,7 @@ Kết quả: **0/8 phép so đạt**; **SCAFFOLD-BN 0/4**.
 | Tab con | Nội dung | Dùng khi nào |
 |---|---|---|
 | **Tổng hợp** | 3 số lớn + biểu đồ + **bảng mô hình** (2 Centralized, FedAvg, SCAFFOLD, 5 Local-only, các bản int8) + lịch sử Centralized | **Cảnh C** — nơi có đầy đủ số để đọc |
-| **Tập giữ riêng và thống kê** | Chấm lại trên tập legacy 11.015 ảnh, kiểm tra trùng, thống kê kiểm định | "Số này có đẹp hơn thật không" |
+| **Tập giữ riêng và thống kê** | Bảng kiểm thử cuối P6 **của nhóm huấn luyện** (PD-172, PD-463, PlantVillage legacy, EXT-FINAL; TB ± SD giữa các hạt giống) + 4 phép so Holm; đồ án **không tự chạy lại** trên các tập này (quy tắc test mở một lần) | "Số này có đẹp hơn thật không" |
 | **Phân tích lỗi** | Nhóm bệnh PlantDoc, ma trận nhầm lẫn, dự đoán sai tự tin | "Sai ở đâu" |
 | **Độ tin cậy xác suất** | ECE, hiệu chỉnh nhiệt độ | "Nói 95% chắc thật không" |
 | **Ba cách nhận diện** | So 3 cách trên cùng tập, có chỉ số McNemar | "Khác biệt có thật không" |

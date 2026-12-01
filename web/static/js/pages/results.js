@@ -4,6 +4,7 @@ import { getDetails, getEvidence, getSummary, modelsById } from "../core/store.j
 import { attachCrosshair } from "../core/crosshair.js";
 import { barRise, lineDraw, makeChartWhenVisible, pillarColors } from "../core/charts.js";
 import { buildVerification } from "./verification.js";
+import { getJson } from "../core/api.js";
 import { play } from "../core/motion.js";
 import { chartHtml } from "../core/comm-weights.js";
 import { factsOf, scopeText } from "../core/facts-text.js";
@@ -466,13 +467,51 @@ function pairLine(label, pair) {
     </li>`;
 }
 
-function buildHoldout() {
+/** Số kiểm thử cuối P6 do nhóm huấn luyện công bố. Đồ án không chạy mô hình trên các tập này, nên chỉ trích số và ghi rõ nguồn. */
+function finalTestHtml(data) {
+  const pct = value => fmtPct(value, 1);
+  const cell = x => `<td class="mono"><b>${pct(x.mean)}</b> <small>± ${fmtNum(x.sd * 100, 1)}</small></td>`;
+  const rows = data.groups.map(g => `<tr><th scope="row">${esc(g.method)}</th><td>${esc(g.condition)}</td><td class="mono">${fmtInt(g.seeds)}</td>${data.sets.map(s => cell(g.accuracy[s.id])).join("")}</tr>`).join("");
+  const head = ["Phương pháp", "Điều kiện", "Hạt giống", ...data.sets.map(s => s.label)].map(h => `<th scope="col">${esc(h)}</th>`).join("");
+  const range = id => { const v = data.groups.map(g => g.accuracy[id].mean); return `từ ${pct(Math.min(...v))} đến ${pct(Math.max(...v))}`; };
+  const wins = data.deploy_holm.filter(r => r.reject);
+  const winText = wins.length
+    ? `Trên EXT-FINAL, ${wins.map(r => esc(r.test.split("_vs_")[1])).join(" và ")} cao hơn r3data_pc có ý nghĩa sau Holm (p_Holm = ${fmtNum(wins[0].p_holm, 3)}); kết quả chỉ mô tả, lựa chọn của gói web không đổi.`
+    : "Không phép so nào có ý nghĩa sau Holm.";
+  const holmRows = data.deploy_holm.map(r => `<tr><th scope="row">${esc(r.test.replace("_vs_", " so với "))}</th><td class="mono">${fmtInt(r.images)}</td><td class="mono">${pct(r.accuracy_a)}</td><td class="mono">${pct(r.accuracy_b)}</td><td class="mono">${fmtNum(r.p, 3)}</td><td class="mono">${fmtNum(r.p_holm, 3)}</td><td>${r.reject ? "Có ý nghĩa" : "Chưa đủ bằng chứng"}</td></tr>`).join("");
+  return `
+    <section class="panel mt-3">
+      <h4 class="panel-title">Kiểm thử cuối do nhóm huấn luyện chạy (bước P6)</h4>
+      <p class="panel-desc">Độ chính xác top-1, trung bình ± độ lệch chuẩn giữa các hạt giống (điểm phần trăm). Chỉ liệt kê các nhóm có từ 3 hạt giống trở lên.</p>
+      <div tabindex="0" role="group" aria-label="Kết quả kiểm thử cuối theo phương pháp, cuộn được bằng phím mũi tên" class="table-responsive mt-3">
+        <table class="data-table result-table wrap-head"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+      </div>
+      <p class="viewer-takeaway mt-3">Trên ảnh hiện trường (EXT-FINAL) mọi nhóm chỉ đạt ${range("EXT")}, trong khi PlantVillage legacy đạt ${range("PVL")}: mô hình không tổng quát hóa tốt ra ảnh hiện trường. Đây là hạn chế lớn nhất của đề tài (xem <a href="#ket-luan">chương 5</a>).</p>
+      <p class="field-hint mt-2">Nguồn: kết quả P6 của nhóm huấn luyện (tệp P6_RESULT.json, SHA-256 <code>${esc(data.source.sha256.slice(0, 12))}…</code>). Đồ án không chạy mô hình trên các tập này; mỗi tập kiểm thử chỉ được mở một lần ở P6. Các tập khác với tập kiểm định 4.613 ảnh ở mục 4.1 nên không so trực tiếp với số ở đó.</p>
+      <p class="field-hint mt-2">PD-172, PD-463 và PlantVillage legacy là các tập legacy đã dùng 3 lần trước đó (Q5, Q6, Q11b), nên chỉ mang tính mô tả. EXT-FINAL là tập ngoài hiện trường, dùng một lần ở P6.</p>
+    </section>
+    <details class="overview-detail mt-4"><summary><span><strong>Lựa chọn công thức dữ liệu của gói web, hiệu chỉnh Holm</strong><small>Bốn phép so trên tập kiểm thử cuối</small></span></summary><div class="overview-detail-body">
+      <p class="panel-desc">Công thức dữ liệu của gói web (r3data_pc) được chọn theo tập kiểm định. ${winText}</p>
+      <div tabindex="0" role="group" aria-label="Bốn phép so của lựa chọn triển khai" class="table-responsive mt-3">
+        <table class="data-table result-table wrap-head"><thead><tr>${["Phép so (A so với B)", "Số ảnh", "Độ chính xác của A", "Độ chính xác của B", "p", "p sau Holm", "Kết luận"].map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${holmRows}</tbody></table>
+      </div>
+      <p class="field-hint mt-2">Kiểm định McNemar trên cùng ảnh, hiệu chỉnh Holm cho 4 phép: bác bỏ khi p sau Holm ≤ 0,05.</p>
+    </div></details>`;
+}
+
+async function buildHoldout() {
   const { evidence, summary } = ctx;
   const root = byId("result-holdout");
   const ho = summary?.holdout;
   const st = summary?.statistics;
   if (!ho?.available && !st?.available) {
-    root.innerHTML = notReady(ho);
+    // Gói chỉ đánh giá trên tập kiểm định: không tự chạy tập kiểm thử, chỉ trích số P6 của nhóm huấn luyện nếu có
+    const finalTest = await getJson("/api/evidence/final-test", { timeoutMs: 15000 }).catch(() => ({ available: false }));
+    root.innerHTML = finalTest.available
+      ? `${sectionHead("4.2", "Tập giữ riêng và thống kê")}
+        <p class="viewer-scope mt-2"><b class="scope-tag">Phạm vi</b> Gói này chỉ được đồ án đánh giá trên tập kiểm định; các tập kiểm thử không được chạy lại (quy tắc test mở một lần). Phần dưới trích số kiểm thử cuối do nhóm huấn luyện công bố.</p>
+        ${finalTestHtml(finalTest)}`
+      : notReady(ho);
     return;
   }
   const byModel = modelsById(evidence);

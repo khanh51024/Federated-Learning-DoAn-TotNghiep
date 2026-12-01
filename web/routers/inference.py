@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from src import bundle, registry as reg
 from src.common.image_io import to_rgb
 from web.demo_evidence import PROTOCOL_ID, load_evidence
-from web.services import evidence_service, model_service, verification_service
+from web.services import evidence_service, final_test_service, model_service, verification_service
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -165,6 +165,12 @@ def get_evidence_summary() -> Dict[str, Any]:
 def get_evidence_verification() -> Dict[str, Any]:
     """So sánh phân tán/tập trung, lịch sử đo tốc độ, kiểm trọng số: endpoint riêng vì /api/evidence/summary đã gần trần kích thước."""
     return verification_service.build()
+
+
+@router.get("/api/evidence/final-test")
+def get_evidence_final_test() -> Dict[str, Any]:
+    """Số kiểm thử cuối P6 do nhóm huấn luyện công bố (đồ án không chạy lại): thay phần tập giữ riêng khi gói chỉ đánh giá trên tập kiểm định."""
+    return final_test_service.build()
 
 
 @router.get("/api/compare")

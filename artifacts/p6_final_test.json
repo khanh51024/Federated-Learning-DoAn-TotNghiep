@@ -1,0 +1,576 @@
+{
+ "schema_version": 1,
+ "bundle_id": "pc_v3_s42",
+ "source": {
+  "path": "docs/pc_v3_ket_qua/results/p6/P6_RESULT.json",
+  "sha256": "0a7bae2a3991c13eed89350b54165ee013e8e9c01a458b05b4a1d7f61d7e3971",
+  "stage": "P6 r2 final",
+  "eval_raw_sha256": "551e6514dbb57dced1251f311e1ce9b7da6e9f1a97edeabe828f8e525456bd51"
+ },
+ "sets": [
+  {
+   "id": "PD172",
+   "label": "PlantDoc legacy (PD-172)",
+   "legacy": true
+  },
+  {
+   "id": "PD463",
+   "label": "PlantDoc legacy (PD-463)",
+   "legacy": true
+  },
+  {
+   "id": "PVL",
+   "label": "PlantVillage legacy",
+   "legacy": true
+  },
+  {
+   "id": "EXT",
+   "label": "Ngoài hiện trường (EXT-FINAL, 440 ảnh, 7 nhóm)",
+   "legacy": false
+  }
+ ],
+ "groups": [
+  {
+   "id": "central|adamw|None",
+   "method": "Centralized (AdamW)",
+   "condition": "gom ảnh về một máy",
+   "alpha": null,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.551163,
+     "sd": 0.035698
+    },
+    "PD463": {
+     "mean": 0.522678,
+     "sd": 0.015119
+    },
+    "PVL": {
+     "mean": 0.995278,
+     "sd": 0.000388
+    },
+    "EXT": {
+     "mean": 0.115455,
+     "sd": 0.015531
+    }
+   }
+  },
+  {
+   "id": "central|sgd|None",
+   "method": "Centralized (SGD)",
+   "condition": "gom ảnh về một máy",
+   "alpha": null,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.538372,
+     "sd": 0.018659
+    },
+    "PD463": {
+     "mean": 0.526998,
+     "sd": 0.011928
+    },
+    "PVL": {
+     "mean": 0.990962,
+     "sd": 0.002679
+    },
+    "EXT": {
+     "mean": 0.15,
+     "sd": 0.01078
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg|0.1",
+   "method": "FedAvg",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.476744,
+     "sd": 0.027883
+    },
+    "PD463": {
+     "mean": 0.438013,
+     "sd": 0.019038
+    },
+    "PVL": {
+     "mean": 0.939869,
+     "sd": 0.003506
+    },
+    "EXT": {
+     "mean": 0.111818,
+     "sd": 0.009005
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg|0.5",
+   "method": "FedAvg",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.455814,
+     "sd": 0.023473
+    },
+    "PD463": {
+     "mean": 0.492873,
+     "sd": 0.012723
+    },
+    "PVL": {
+     "mean": 0.973218,
+     "sd": 0.001522
+    },
+    "EXT": {
+     "mean": 0.163182,
+     "sd": 0.011522
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg|1.0",
+   "method": "FedAvg",
+   "condition": "α = 1",
+   "alpha": 1.0,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.486434,
+     "sd": 0.027476
+    },
+    "PD463": {
+     "mean": 0.514759,
+     "sd": 0.008729
+    },
+    "PVL": {
+     "mean": 0.977804,
+     "sd": 0.001256
+    },
+    "EXT": {
+     "mean": 0.170455,
+     "sd": 0.009907
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg|10.0",
+   "method": "FedAvg",
+   "condition": "α = 10",
+   "alpha": 10.0,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.501938,
+     "sd": 0.006713
+    },
+    "PD463": {
+     "mean": 0.511879,
+     "sd": 0.008639
+    },
+    "PVL": {
+     "mean": 0.980325,
+     "sd": 0.000784
+    },
+    "EXT": {
+     "mean": 0.140909,
+     "sd": 0.018039
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg|100.0",
+   "method": "FedAvg",
+   "condition": "α = 100",
+   "alpha": 100.0,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.525194,
+     "sd": 0.026854
+    },
+    "PD463": {
+     "mean": 0.528438,
+     "sd": 0.016211
+    },
+    "PVL": {
+     "mean": 0.980663,
+     "sd": 0.001168
+    },
+    "EXT": {
+     "mean": 0.160606,
+     "sd": 0.019329
+    }
+   }
+  },
+  {
+   "id": "fl_phase_d|fedavg|qs",
+   "method": "FedAvg",
+   "condition": "lệch số lượng (qs)",
+   "alpha": null,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.503876,
+     "sd": 0.013427
+    },
+    "PD463": {
+     "mean": 0.512599,
+     "sd": 0.019358
+    },
+    "PVL": {
+     "mean": 0.980633,
+     "sd": 0.000513
+    },
+    "EXT": {
+     "mean": 0.139394,
+     "sd": 0.01837
+    }
+   }
+  },
+  {
+   "id": "fl_phase_d|fedavg|ss",
+   "method": "FedAvg",
+   "condition": "lệch đặc trưng (ss)",
+   "alpha": null,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.525194,
+     "sd": 0.008881
+    },
+    "PD463": {
+     "mean": 0.5054,
+     "sd": 0.007787
+    },
+    "PVL": {
+     "mean": 0.981524,
+     "sd": 0.002248
+    },
+    "EXT": {
+     "mean": 0.145455,
+     "sd": 0.008194
+    }
+   }
+  },
+  {
+   "id": "fl|fedavg_fp16_uplink|0.1",
+   "method": "FedAvg, gửi trọng số float16",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.492248,
+     "sd": 0.03306
+    },
+    "PD463": {
+     "mean": 0.438445,
+     "sd": 0.019795
+    },
+    "PVL": {
+     "mean": 0.940576,
+     "sd": 0.003569
+    },
+    "EXT": {
+     "mean": 0.106061,
+     "sd": 0.009185
+    }
+   }
+  },
+  {
+   "id": "fl|scaffold|0.1",
+   "method": "SCAFFOLD",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.487209,
+     "sd": 0.025142
+    },
+    "PD463": {
+     "mean": 0.464363,
+     "sd": 0.021162
+    },
+    "PVL": {
+     "mean": 0.944499,
+     "sd": 0.02608
+    },
+    "EXT": {
+     "mean": 0.121818,
+     "sd": 0.011766
+    }
+   }
+  },
+  {
+   "id": "fl|scaffold|0.5",
+   "method": "SCAFFOLD",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.483721,
+     "sd": 0.013258
+    },
+    "PD463": {
+     "mean": 0.498056,
+     "sd": 0.020974
+    },
+    "PVL": {
+     "mean": 0.980614,
+     "sd": 0.002426
+    },
+    "EXT": {
+     "mean": 0.158636,
+     "sd": 0.011064
+    }
+   }
+  },
+  {
+   "id": "fl|fedprox|0.1",
+   "method": "FedProx",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.483721,
+     "sd": 0.021519
+    },
+    "PD463": {
+     "mean": 0.439741,
+     "sd": 0.016206
+    },
+    "PVL": {
+     "mean": 0.940625,
+     "sd": 0.002005
+    },
+    "EXT": {
+     "mean": 0.110909,
+     "sd": 0.008257
+    }
+   }
+  },
+  {
+   "id": "fl|fedprox|0.5",
+   "method": "FedProx",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.462791,
+     "sd": 0.024871
+    },
+    "PD463": {
+     "mean": 0.49676,
+     "sd": 0.017876
+    },
+    "PVL": {
+     "mean": 0.973624,
+     "sd": 0.002006
+    },
+    "EXT": {
+     "mean": 0.162727,
+     "sd": 0.011766
+    }
+   }
+  },
+  {
+   "id": "fl|fedbn|0.1",
+   "method": "FedBN",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.453488,
+     "sd": 0.022139
+    },
+    "PD463": {
+     "mean": 0.418143,
+     "sd": 0.006932
+    },
+    "PVL": {
+     "mean": 0.917384,
+     "sd": 0.004555
+    },
+    "EXT": {
+     "mean": 0.109545,
+     "sd": 0.018422
+    }
+   }
+  },
+  {
+   "id": "fl|fedbn|0.5",
+   "method": "FedBN",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.455814,
+     "sd": 0.024182
+    },
+    "PD463": {
+     "mean": 0.492873,
+     "sd": 0.018352
+    },
+    "PVL": {
+     "mean": 0.965895,
+     "sd": 0.001479
+    },
+    "EXT": {
+     "mean": 0.154545,
+     "sd": 0.009508
+    }
+   }
+  },
+  {
+   "id": "fl|moon|0.1",
+   "method": "MOON",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.483721,
+     "sd": 0.019018
+    },
+    "PD463": {
+     "mean": 0.447516,
+     "sd": 0.02303
+    },
+    "PVL": {
+     "mean": 0.930739,
+     "sd": 0.010847
+    },
+    "EXT": {
+     "mean": 0.108636,
+     "sd": 0.006704
+    }
+   }
+  },
+  {
+   "id": "fl|moon|0.5",
+   "method": "MOON",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 5,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.481395,
+     "sd": 0.028895
+    },
+    "PD463": {
+     "mean": 0.511015,
+     "sd": 0.013711
+    },
+    "PVL": {
+     "mean": 0.969971,
+     "sd": 0.004086
+    },
+    "EXT": {
+     "mean": 0.152273,
+     "sd": 0.015828
+    }
+   }
+  },
+  {
+   "id": "fl|scaffold_bn|0.1",
+   "method": "SCAFFOLD-BN",
+   "condition": "α = 0,1",
+   "alpha": 0.1,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.468992,
+     "sd": 0.006713
+    },
+    "PD463": {
+     "mean": 0.443485,
+     "sd": 0.010871
+    },
+    "PVL": {
+     "mean": 0.913831,
+     "sd": 0.005633
+    },
+    "EXT": {
+     "mean": 0.106818,
+     "sd": 0.007873
+    }
+   }
+  },
+  {
+   "id": "fl|scaffold_bn|0.5",
+   "method": "SCAFFOLD-BN",
+   "condition": "α = 0,5",
+   "alpha": 0.5,
+   "seeds": 3,
+   "accuracy": {
+    "PD172": {
+     "mean": 0.436047,
+     "sd": 0.01007
+    },
+    "PD463": {
+     "mean": 0.50036,
+     "sd": 0.013197
+    },
+    "PVL": {
+     "mean": 0.960343,
+     "sd": 0.006075
+    },
+    "EXT": {
+     "mean": 0.166667,
+     "sd": 0.013887
+    }
+   }
+  }
+ ],
+ "deploy_holm": [
+  {
+   "test": "r3data_pc_vs_q5_reference",
+   "images": 440,
+   "accuracy_a": 0.104545,
+   "accuracy_b": 0.122727,
+   "platform_b": "laptop",
+   "p": 0.229481,
+   "p_holm": 0.458962,
+   "reject": false
+  },
+  {
+   "test": "r3data_pc_vs_r4_per_leaf",
+   "images": 86,
+   "accuracy_a": 0.27907,
+   "accuracy_b": 0.313953,
+   "platform_b": "PC",
+   "p": 0.453125,
+   "p_holm": 0.458962,
+   "reject": false
+  },
+  {
+   "test": "r3data_pc_vs_aug2_lap",
+   "images": 440,
+   "accuracy_a": 0.104545,
+   "accuracy_b": 0.145455,
+   "platform_b": "laptop",
+   "p": 0.011352,
+   "p_holm": 0.045406,
+   "reject": true
+  },
+  {
+   "test": "r3data_pc_vs_bal_lap",
+   "images": 440,
+   "accuracy_a": 0.104545,
+   "accuracy_b": 0.140909,
+   "platform_b": "laptop",
+   "p": 0.013853,
+   "p_holm": 0.045406,
+   "reject": true
+  }
+ ]
+}

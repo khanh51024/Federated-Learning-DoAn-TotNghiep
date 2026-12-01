@@ -105,6 +105,7 @@ ERROR_GALLERY_CATALOG_JSON = f"{ERROR_GALLERY_DIR}/catalog.json"  # scripts/buil
 TRAIN_V4_RESULTS_JSON = "artifacts/train_v4_results.json"  # scripts/eval_trained_v4.py (21 run: 3 hạt giống × Centralized, FedAvg, 5 Local-only; PlantWild đo ở máy này)
 TRAINING_PROTOCOL_REPORT_JSON = "artifacts/training_protocol_report.json"  # scripts/report_training_protocol.py
 STATISTICS_JSON = "artifacts/statistics_report.json"  # scripts/report_statistics.py (khoảng tin cậy theo cụm, McNemar)
+P6_FINAL_TEST_JSON = "artifacts/p6_final_test.json"  # scripts/import_p6_report.py: số kiểm thử cuối P6 do NHÓM HUẤN LUYỆN chạy một lần; đồ án không chạy mô hình trên các tập này
 PARTITION_SCHEMES_JSON = "artifacts/partition_schemes_class_counts.json"  # scripts/report_partition_schemes.py
 RELEASE_LEAKAGE_AUDIT_JSON = "artifacts/release_leakage_audit.json"  # scripts/audit_release_leakage.py
 # Dataset đã tải từ nhánh dataset-sources của GitHub (gitignored); chỉ máy có dataset mới sinh lại được báo cáo shard
