@@ -101,7 +101,7 @@ def _build_state() -> StoreState:
             state_dir, assets,
             secret=os.environ.get("COMMUNITY_SECRET") or None,
             admin_token=os.environ.get("COMMUNITY_ADMIN_TOKEN") or None,
-            limiter=admin_auth.LIMITER,  # chung bộ đếm đăng nhập sai với /api/federated/train... (không nhân đôi lượt đoán)
+            limiter=admin_auth.LIMITER,  # dùng chung bộ giới hạn trong tiến trình
         )
     except (AssetsUnavailable, OSError) as exc:
         return _unavailable(f"cannot initialise community state: {exc}")
@@ -184,14 +184,9 @@ async def _read_json(request: Request, limit: int) -> Any:
 
 
 def _admin(request: Request, store: CommunityStore) -> None:
-    ip = _client_ip(request)
-    if admin_auth.locked_out(store.limiter, ip):
-        raise HTTPException(status_code=429, detail="Đăng nhập quản trị sai quá nhiều lần. Hãy thử lại sau ít phút.")
     try:
         store.check_admin(admin_auth.admin_secret(request))
     except CommunityError as error:
-        if error.code == "bad_admin" and request.headers.get("authorization"):  # chỉ đếm lần đoán sai thật
-            admin_auth.record_failure(store.limiter, ip)
         raise _fail(error) from error
 
 

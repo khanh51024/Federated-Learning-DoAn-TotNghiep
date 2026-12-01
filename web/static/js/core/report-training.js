@@ -185,7 +185,8 @@ export function glossaryHtml(alpha = null) {
     ["Shard", "Phần dữ liệu huấn luyện của một client."],
     ["Checkpoint", "Điểm lưu mô hình: bộ trọng số tại một epoch hoặc một vòng."],
     ["Epoch / vòng", "Epoch là một lượt duyệt qua dữ liệu huấn luyện. Vòng (round) là một lần phát mô hình, huấn luyện cục bộ và gộp trong FedAvg."],
-    ["lr, SGD", "Tốc độ học và bộ tối ưu (SGD có động lượng) dùng cho cả ba cách."],
+    ["lr, AdamW, SGD", "Tốc độ học và hai bộ tối ưu. Centralized có hai bản, AdamW và SGD; bản SGD dùng cùng cấu hình với client để so với FedAvg công bằng hơn."],
+    ["Client drift", "Mô hình của từng client trôi xa mô hình chung vì ảnh lệch nhau; là lý do FedAvg kém đi khi dữ liệu non-IID và là điều FedProx, SCAFFOLD, FedBN, MOON cố sửa."],
     ["AMP", "Huấn luyện với độ chính xác số thực hỗn hợp."],
   ];
   return `<details class="fold mt-3"><summary>Thuật ngữ và viết tắt</summary><dl class="term-list mt-2">${terms.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></details>`;

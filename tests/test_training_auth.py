@@ -71,10 +71,10 @@ def test_authenticated_admin_can_start_via_basic_and_bearer(api: TestClient):
     assert second.status_code == 200  # job trước đã xong (hàm giả chạy ngay), nên được phép chạy tiếp
 
 
-def test_failures_lock_the_ip_out_even_for_the_right_password(api: TestClient):
-    codes = [api.post("/api/train/stop", json={}, headers=_basic("admin", "sai-mat-khau-so-" + str(i))).status_code for i in range(6)]
-    assert codes[:5] == [401] * 5 and codes[5] == 429
-    assert api.post("/api/train/stop", json={}, headers=_basic("admin", PASSWORD)).status_code == 429
+def test_repeated_failures_do_not_lock_the_ip_out(api: TestClient):
+    codes = [api.post("/api/train/stop", json={}, headers=_basic("admin", "sai-mat-khau-so-" + str(i))).status_code for i in range(10)]
+    assert codes == [401] * 10
+    assert api.post("/api/train/stop", json={}, headers=_basic("admin", PASSWORD)).status_code == 200
 
 
 def test_short_configured_password_disables_training_endpoints(monkeypatch: pytest.MonkeyPatch, api: TestClient):
@@ -161,18 +161,13 @@ def test_status_exposes_limits_and_admin_requirement(api: TestClient):
     assert "mat-khau" not in json.dumps(block)
 
 
-def test_community_admin_and_training_share_one_failure_counter(api: TestClient):
-    """Đoán mật khẩu bằng cách xen kẽ hai nhóm API không được có nhiều lượt hơn."""
-    from web.routers import community_fl
-    from web.services.community_store import RateLimiter
-
-    for index in range(3):
-        api.post("/api/train/stop", json={}, headers=_basic("admin", f"sai-so-{index}-sai-so-{index}"))
-    for _ in range(2):
-        admin_auth.record_failure(admin_auth.LIMITER, "testclient")
-    assert admin_auth.locked_out(admin_auth.LIMITER, "testclient")
-    assert not admin_auth.locked_out(RateLimiter(), "testclient")  # bộ đếm riêng của store test không bị ảnh hưởng
-    assert community_fl.admin_auth is admin_auth
+def test_repeated_failures_across_training_endpoints_still_allow_valid_admin(api: TestClient):
+    """Thử sai liên tiếp nhiều lần vẫn chỉ trả 401 và không khóa admin hợp lệ."""
+    for index in range(8):
+        assert api.post("/api/train/stop", json={}, headers=_basic("admin", f"sai-so-{index}-sai-so-{index}")).status_code == 401
+        assert api.post("/api/centralized/train", json=START, headers=_basic("admin", f"sai-so-{index}-sai-so-{index}")).status_code == 401
+    assert api.post("/api/train/stop", json={}, headers=_basic("admin", PASSWORD)).status_code == 200
+    assert api.post("/api/centralized/train", json=START, headers=_basic("admin", PASSWORD)).status_code == 200
 
 
 # ───────────────────────── giao diện bước 5 ─────────────────────────

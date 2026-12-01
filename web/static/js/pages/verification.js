@@ -161,7 +161,7 @@ export async function buildVerification() {
   const root = byId("result-verification");
   const data = await getJson("/api/evidence/verification", { timeoutMs: 15000 });
   root.innerHTML = `
-    ${sectionHead("4.7", "Phân tán và tập trung", { lead: "Đây là số so sánh của đề tài: 5 client mô phỏng trên một GPU, 3 lần chạy, khác với lần đo ít ảnh qua mạng thật ở trang Đo qua mạng. Học phân tán đạt gần mức học tập trung tới đâu, trọng số có được gửi đúng không, và mạng thật nhanh chậm thế nào." })}
+    ${sectionHead("4.7", "Phân tán và tập trung", { lead: `Quét 5 mức lệch dữ liệu trên một GPU, 3 lần chạy mỗi mức, khác với lần đo ít ảnh qua mạng thật ở trang Đo qua mạng. Học phân tán đạt gần mức học tập trung tới đâu, trọng số có được gửi đúng không, và mạng thật nhanh chậm thế nào. Lưu ý: số ở mục này đo trên bộ thử riêng (${fmtInt(data.sweep?.images ?? 0)} ảnh), không phải tập kiểm định của đề tài ở mục 4.1; hai bộ số này không so trực tiếp với nhau.` })}
     <section class="panel mt-3"><h4 class="panel-title panel-title-sm">Độ chính xác theo mức lệch dữ liệu</h4>${sweepHtml(data.sweep)}</section>
     <section class="panel mt-4"><h4 class="panel-title panel-title-sm">Theo từng client: ai chịu thiệt khi dữ liệu lệch</h4>${fairnessHtml(data.fairness, data.sweep)}</section>
     <section class="panel mt-4"><h4 class="panel-title panel-title-sm">Client trôi xa mô hình chung theo mức lệch</h4>${driftHtml(data.drift)}</section>

@@ -40,7 +40,7 @@ NOISY_EVENTS_KEPT = 1000       # sự kiện nhiễu (nhập sai mã, cập nh�
 HEADS_KEPT = 200               # chỉ giữ file head của ngần này phiên bản mới nhất (+ phiên bản gốc); hàng CSDL vẫn còn
 HISTORY_VERSIONS = 60          # số phiên bản gần nhất trả về ở /history
 SECRET_MIN_LENGTH = 16
-ADMIN_TOKEN_MIN_LENGTH = 12   # mật khẩu quản trị; hạn mức thử sai (5/10 phút/IP, 60/10 phút toàn cục) lo phần còn lại
+ADMIN_TOKEN_MIN_LENGTH = 12   # mật khẩu quản trị tối thiểu
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789"  # bỏ ký tự dễ nhầm (0/O, 1/I/L, U)
 CODE_LENGTH = 10
 

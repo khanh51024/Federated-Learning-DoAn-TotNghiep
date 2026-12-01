@@ -97,7 +97,7 @@ minh *tốt lên*. Con số chỉ là tín hiệu giám sát của hệ thống.
 | Cập nhật độc hại | Cắt chuẩn, trần trọng số, FedAvg, cổng không-thoái-lui | Cập nhật nằm trong ngưỡng và không làm tụt chỉ số vẫn lọt (ví dụ cấy hành vi lệch nhẹ) |
 | Nhãn sai/ác ý | Nhãn do người dùng tự gán; cổng đo trên tập có nhãn kiểm | Không có chuyên gia kiểm nhãn |
 | Lộ dữ liệu qua trọng số | Chỉ gửi lớp cuối; tùy chọn client cắt chuẩn + nhiễu Gaussian (`dp_enabled`) | **Chưa có secure aggregation**; phân bố nhãn gửi kèm; DP không có bộ kế toán ε |
-| Quản trị | Token bằng biến môi trường; sai nhiều bị khóa; nên giới hạn IP ở nginx | — |
+| Quản trị | Token bằng biến môi trường; nên giới hạn IP ở nginx | — |
 
 Ảnh không bao giờ được gửi: `scripts/e2e_community.py` kiểm không có yêu cầu `multipart`/`image/*` nào và mọi POST < 400 KB.
 

@@ -52,7 +52,7 @@ Ba API `POST /api/federated/train`, `POST /api/centralized/train` và `POST /api
 nên trên máy chủ công khai chúng được bảo vệ ở **backend** (không chỉ khóa nút):
 
 - **Đăng nhập quản trị.** Khi biến `COMMUNITY_ADMIN_TOKEN` được đặt (máy chủ công khai luôn đặt), ba API đòi tiêu đề `Authorization`
-  (Basic `admin:<mật khẩu>` hoặc `Bearer <mật khẩu>`); thiếu hoặc sai trả 401, sai nhiều lần trả 429 (chung bộ đếm với `/api/community/admin/*`).
+  (Basic `admin:<mật khẩu>` hoặc `Bearer <mật khẩu>`); thiếu hoặc sai trả 401.
   Khi biến này **không** đặt (chạy web trên máy dev) các API mở như trước. Người xem vẫn thấy tiến trình, bảng và lịch sử; giao diện hiện
   khung "Cần quyền quản trị" kèm liên kết `/quan-tri`, và tự mở khóa khi đăng nhập ở tab quản trị (có "Ghi nhớ trên máy này").
 - **Một tác vụ một lúc.** Khối kiểm trạng thái và đặt `running` nằm trong một khóa; yêu cầu thứ hai trong lúc đang chạy nhận **409**.

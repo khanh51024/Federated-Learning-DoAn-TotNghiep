@@ -727,7 +727,7 @@ def test_admin_accepts_username_and_password_via_basic_and_still_bearer(api: Tes
     url = "/api/community/admin/state"
     assert api.get(url, headers=_basic("admin", ADMIN)).status_code == 200
     assert api.get(url, headers={"Authorization": f"Bearer {ADMIN}"}).status_code == 200
-    # bốn lần thất bại (dưới ngưỡng khóa 5): mỗi lần là 401, không bao giờ 500
+    # bốn lần thất bại: mỗi lần là 401, không bao giờ 500
     wrong_user = api.get(url, headers=_basic("root", ADMIN))              # sai tài khoản, đúng mật khẩu
     wrong_password = api.get(url, headers=_basic("admin", "sai-mat-khau-sai-mat-khau"))
     broken = api.get(url, headers={"Authorization": "Basic %%%%"})        # base64 hỏng
@@ -752,8 +752,8 @@ def test_password_of_twelve_characters_is_accepted_and_eleven_is_not(tmp_path: P
     assert error.value.code == "admin_disabled"
 
 
-def test_failed_basic_logins_are_counted_and_lock_out(api: TestClient):
+def test_failed_basic_logins_do_not_lock_out(api: TestClient):
     url = "/api/community/admin/state"
-    codes = [api.get(url, headers=_basic("root", "x" * 20)).status_code for _ in range(7)]
-    assert codes[:5] == [401] * 5 and codes[5] == 429
-    assert api.get(url, headers=_basic("admin", ADMIN)).status_code == 429  # đang bị khóa tạm theo IP
+    codes = [api.get(url, headers=_basic("root", "x" * 20)).status_code for _ in range(10)]
+    assert codes == [401] * 10
+    assert api.get(url, headers=_basic("admin", ADMIN)).status_code == 200

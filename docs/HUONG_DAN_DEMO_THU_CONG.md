@@ -30,7 +30,7 @@ Mọi thứ chạy từ một file: nhấp đúp **`DEMO_TUNG_MUC.bat`** ở th�
 | Phần | Trả lời câu hỏi | Kết quả cần thấy | Có phải số của đề tài? |
 |---|---|---|---|
 | Trang Đo qua mạng | Phân tán có chạy được qua mạng thật không? | Máy chủ riêng, đủ client, mã băm khớp, độ chính xác tăng dần | Không |
-| Chương 4, mục 4.7 | Phân tán thua tập trung bao nhiêu? | Tập trung 97,69%, phân tán 96,97 đến 93,93%, tự học 46,55% | **Có** |
+| Chương 4, mục 4.7 | Phân tán thua tập trung bao nhiêu? | Tập trung 97,69%, phân tán 96,97 đến 93,93%, tự học 46,55% | Quét riêng trên bộ thử 13.101 ảnh, **không** phải số chương 5 (4.613 ảnh kiểm định) |
 | Trang Cộng đồng tham gia | Người dùng thường có đóng góp được không? | Chỉ mở khi thầy hỏi, phiên đang đóng | Không |
 
 Mở sẵn 2 tab: `https://datn.tranngochung.id.vn/#flower` và chương 4, tab **Phân tán và tập trung**. Kể theo các câu hỏi dưới, không đi theo danh sách nhiệm vụ.
@@ -41,10 +41,10 @@ Mở sẵn 2 tab: `https://datn.tranngochung.id.vn/#flower` và chương 4, tab 
 | 4 | Có thật sự gửi qua mạng không? | Chạy 7 client, 3 vòng (xem dưới). Xem `#flower` tự chạy. Bấm ô **Trọng số gửi đúng**, rồi bấm một client | "Máy chủ riêng, 2 laptop. Client không gửi độ chính xác, loss, thời gian: máy chủ tự tính. Mã băm hai đầu phải giống nhau." |
 | 2 | Chạy lâu hơn thì sao? | Chọn lần đo 10 client, kéo thanh chọn vòng | "20 vòng, mã băm khớp 200/200, trình kiểm đạt 17/17. Độ chính xác tăng từ 13% lên 90% chứng minh mô hình gộp thật sự học được. Đây là số thật trên tập nhỏ 190 ảnh, số so sánh của đề tài ở chương 4." |
 | 1 | Lỡ kiểm tra lúc nào cũng ra đúng thì sao? | Bấm ô **Thử cố tình sai** | "Khi em cố tình đổi trọng số trên đường truyền, máy chủ phát hiện và loại client đó." |
-| 3 | Phân tán thua tập trung bao nhiêu? | Chương 4, biểu đồ theo mức lệch | "Tập trung 97,69%. Phân tán 96,97% khi gần như chia đều, 93,93% khi lệch mạnh. Tự học một mình 46,55%. Lệch càng mạnh, khoảng cách càng rộng." |
+| 3 | Phân tán thua tập trung bao nhiêu? | Chương 4, biểu đồ theo mức lệch | "Đây là quét riêng trên 13.101 ảnh thử, khác tập kiểm định 4.613 ảnh của chương 5. Tập trung 97,69%. Phân tán 96,97% khi gần như chia đều, 93,93% khi lệch mạnh. Tự học một mình 46,55%. Lệch càng mạnh, khoảng cách càng rộng." |
 | 2 | Ai chịu thiệt khi lệch? | Bảng từng client, bảng client trôi xa mô hình chung | "Lệch mạnh thì client yếu nhất 84,29%, mạnh nhất 94,59%, độ lệch chuẩn từ 0,53 lên 3,60. Client cũng trôi xa mô hình chung hơn: từ 0,038 lên 0,147." |
-| 2 | Còn gì chưa xong? | Chỉ nói, chủ động nói trước | "Tự học một mình mới có α=0,1. Lệch số lượng, lệch miền mới chia dữ liệu. 4 thuật toán có mã và test, chưa có kết quả. Tập niêm phong chưa mở, đúng quy tắc." |
-| 1 | Kế hoạch tiếp | Chỉ nói | "Khi có GPU: xong Đợt 2 trước, rồi FedProx, FedBN, SCAFFOLD, MOON." |
+| 2 | Còn gì chưa xong? | Chỉ nói, chủ động nói trước | "Ở chương 5 em đã chạy đủ 5 mức α cho FedAvg và Local-only, và 4 thuật toán chịu non-IID ở 5 hạt giống. Cổng ghi trước không thuật toán nào vượt được (0/8, SCAFFOLD-BN 0/4) — em báo kết quả âm đúng như đo. Việc chưa xong là cấu hình huấn luyện chính trên Flower với máy chủ tách riêng, đo trên thiết bị biên, và bộ sinh phân hoạch gốc trong kho mã." |
+| 1 | Kế hoạch tiếp | Chỉ nói | "Hướng một: chạy 5 client 40 vòng toàn bộ dữ liệu ở chế độ Flower với máy chủ riêng và client trên thiết bị biên. Hướng hai: học liên kết cá nhân hoá có ràng buộc giữ phần PlantDoc. Hướng ba: đánh giá lại độ ổn định của SCAFFOLD ở α = 0,1 theo kế hoạch ghi trước." |
 
 **Chạy trực tiếp bằng nút trên web (không cần file `.bat` lúc demo):**
 
@@ -74,7 +74,7 @@ Không có ổ F: đặt biến `DEMO_SSH_KEY` trỏ tới khóa, hoặc bỏ ph
 
 Trước đó tắt ứng dụng nặng, cắm sạc cả 2 máy. Nếu mạng hoặc laptop 2 lỗi thì bỏ phần chạy trực tiếp, dùng lần đo 10 client đã lưu và thanh chọn vòng; số đã lưu không bị ảnh hưởng.
 
-**Về 2 bộ số:** số trên web là bộ seed 42, 123, 2026 trong repo này. Báo cáo Đợt 2 của bạn cùng nhóm là bộ chạy riêng (seed 42, 43, 44, có thêm PD-463, EXT-TEST). Không đọc số của bộ này như số của bộ kia.
+**Về các bộ số:** đề tài cuối dùng hai họ hạt giống — họ 3 seed (42 – 44) cho đường cong theo α và ba dạng lệch, họ 5 seed (42 – 46) cho so sánh thuật toán ở α = 0,1 và α = 0,5; SCAFFOLD-BN chạy 3 seed. Mô hình đang phục vụ trên web là hạt giống 42 của gói `pc_v3`. Nếu thầy hỏi vì sao con số trên web khác số trong một báo cáo cũ, trả lời: đó là bộ chạy khác protocol (bộ thử 13.101 ảnh, quét riêng của mục 4.7), không phải tập kiểm định 4.613 ảnh của đề tài; hai bộ số không so trực tiếp với nhau.
 
 Nếu thầy hỏi theo file Word thì chuyển sang phần B ở mục 4.
 
@@ -148,8 +148,8 @@ Ký hiệu: ✅ làm trực tiếp được, 📊 xem số đã đo, ⚠️ làm
 
 | Mã | Mức | Thấy | Nói |
 |---|---|---|---|
-| 2.1, 2.4 | ⚠️ | Bảng, 2 biểu đồ | "Phân tán đủ 5 mức α, mỗi mức 3 lần chạy. Khoảng cách từ 0,73 điểm lên 3,77 điểm khi dữ liệu càng lệch. Local-only mới có ở α=0,1." |
-| 2.2 | ⚠️ | Số ảnh từng client | "Đã chia xong dữ liệu: lệch số lượng gấp 7,7 lần, lệch nguồn ảnh từ 0% đến 83% ảnh ngoài đồng. Chưa train vì máy thuê mất kết nối." |
+| 2.1, 2.4 | ✅ | Bảng, 2 biểu đồ | "Ở chương 5 em đã chạy đủ 5 mức α cho FedAvg và Local-only, mỗi mức 3 hạt giống, trên tập kiểm định 4.613 ảnh. Khoảng cách tới trần AdamW tăng từ 2,19 điểm ở α=100 lên 7,93 điểm ở α=0,1; lợi ích của liên kết so với học riêng tăng từ +3,71 lên +54,54 điểm. Bảng ở mục 4.7 của web là quét riêng trên 13.101 ảnh, không so trực tiếp với bảng này." |
+| 2.2 | ✅ | Số ảnh từng client | "Đã chia xong và đã chạy: lệch số lượng và lệch nguồn ảnh cho cả FedAvg và Local-only. Khoảng cách tới trần AdamW là 2,11 và 1,93 điểm, ngang mức α=100, tức hai kịch bản này không làm khoảng cách tăng rõ." |
 | 2.3 | ✅ | Bảng theo client, bảng client trôi xa mô hình chung | "Rất lệch: trung bình 90,79%, mạnh hơn yếu 10,30 điểm, client ít ảnh nhất 84,29%. Client cũng trôi xa mô hình chung hơn: từ 0,038 lên 0,147." |
 
 - **Nếu hỏi vì sao Local-only ở bảng 2.3 cao tới 96,57%:** bảng này đo trên loại bệnh mà chính client đó có. Trên ảnh chung thì Local-only chỉ 46,55%.
@@ -159,33 +159,33 @@ Ký hiệu: ✅ làm trực tiếp được, 📊 xem số đã đo, ⚠️ làm
 
 | Mã | Mức | Thấy | Nói |
 |---|---|---|---|
-| 3.1 | ⚠️ | `30 passed`, code | "Đã cài FedProx, FedBN, SCAFFOLD, MOON và có test. Chưa có thí nghiệm đầy đủ." |
+| 3.1 | ✅ | `30 passed`, code, Bảng 5.3 | "Em đã chạy FedProx, FedBN, SCAFFOLD và MOON ở 5 hạt giống, α = 0,1 và α = 0,5. Có 8 phép so với FedAvg theo luật ghi trước: không phép nào qua cổng thắng (0/8). SCAFFOLD ở α = 0,5 có ý nghĩa sau Holm (p = 0,044, 5/5 seed dương) nhưng hiệu ứng chỉ 0,97 điểm, dưới ngưỡng 2 điểm đã ghi trước nên không qua cổng." |
 | 3.1T | ✅ | FedProx, FedBN chạy trên Flower, khoảng 2,5 phút | "Chạy với rất ít ảnh để thấy thuật toán chạy được, không dùng số này." |
-| 3.3 | ⚠️ | `2 passed` | "Có 2 hướng: kết hợp FedBN với FedProx (mới có code), và tinh chỉnh riêng cho từng client (mới chạy 1 lần: 97,01% trên dữ liệu của client, 82,36% trên ảnh chung). Chưa đủ 3 lần chạy nên chưa kết luận." |
-| 3.2, 3.4 | ❌ | | "Chưa dò tham số, chưa có so sánh thu hẹp khoảng cách." |
+| 3.3 | ✅ | Bảng A.10, `2 passed` | "Mô hình cá nhân hoá (giữ BatchNorm riêng ở từng client) tăng độ chính xác trên phân phối nhãn của client: FedBN +0,0537 ± 0,0039 và SCAFFOLD-BN +0,0614 ± 0,0022, đều 3/3 seed dương. Nhưng phần PlantDoc rơi từ 0,4758 ± 0,0186 của FedAvg xuống 0,3906 ± 0,0094 và 0,3623 ± 0,0055, vượt ngưỡng 2 điểm, nên không qua cổng. Cải tiến SCAFFOLD-BN đạt 0/4." |
+| 3.2, 3.4 | ⚠️ | | "Chưa dò tham số, chưa có so sánh thu hẹp khoảng cách. Đây là hướng phát triển thứ hai của đề tài: cá nhân hoá có ràng buộc giữ phần PlantDoc." |
 
 **Đợt 4: Tối ưu và riêng tư**
 
 | Mã | Mức | Thấy | Nói |
 |---|---|---|---|
-| 4.1 | 📊 | Bảng nén | "Mô hình int8 còn 2,12 MB so với 6,24 MB, độ chính xác 93,81% so với 93,88%, 5,14 ms một ảnh trên laptop. Chưa đo trên điện thoại." |
-| 4.2 | 📊 | Bảng nén | "Nén 8-bit còn 26,4% dung lượng, độ chính xác gần như không đổi. Em đo bằng cách nén một lần sau khi học xong, chưa học với nén ở mỗi vòng. Số 661 MB cho 40 vòng chỉ là ước tính." |
+| 4.1 | 📊 | Bảng 5.5 | "Bản int8 động chỉ lượng tử hoá lớp Linear: tệp mô hình còn 4,36 MB so với 6,24 MB, độ trễ CPU tương đương (2,7 ms trên máy chủ web), macro-F1 giảm không quá 0,0015. Chưa đo trên điện thoại." |
+| 4.2 | 📊 | Bảng 5.4, Hình 5.9 | "Gửi cập nhật fp16 ở chiều tải lên giảm 50% gói tải lên, một vòng hai chiều còn 47,07 MB, macro-F1 đổi −0,0005 ± 0,0017 nên gần như không đổi. Lượng tử hoá tĩnh thì sụp đổ (macro-F1 ≈ 0,044) nên em chỉ dùng lượng tử hoá động." |
 | 4.3 | ⚠️ | `4 passed` | "Phần này là tùy chọn. Đã có code thêm nhiễu và tính ε, nhưng chưa chạy đường ε – độ chính xác vì chưa đủ thời gian GPU." |
 | 4.4 | ✅ | Trang Flower, lần đo 10 client | "10 client trên 2 laptop, máy chủ riêng trên VM, qua Internet thật." |
 
-- **Nếu hỏi vì sao không dùng bản int8 nén toàn bộ:** bản đó độ chính xác tụt còn 9,98%, nên em chỉ nén một phần các lớp.
+- **Nếu hỏi vì sao không dùng bản int8 nén toàn bộ:** lượng tử hoá tĩnh toàn bộ làm mô hình sụp đổ (macro-F1 ≈ 0,044) vì lớp conv đầu và khối inverted residual đầu nhạy với int8, nên em chỉ lượng tử hoá lớp Linear bằng PTQ động.
 
 **Đợt 5: Tổng hợp**
 
 | Mã | Mức | Thấy | Nói |
 |---|---|---|---|
-| 5.1 | ⚠️ | Bảng, biểu đồ | "Có ba mốc và phân tán nhiều mức lệch. Còn thiếu thuật toán cải tiến và Local-only nhiều mức." |
+| 5.1 | ✅ | Bảng, biểu đồ | "Có ba mốc và phân tán nhiều mức lệch, đủ 5 mức α cho FedAvg và Local-only ở chương 5." |
 | 5.2 | ⚠️ | 3 bảng | "Có đủ độ chính xác, độ bền khi lệch, truyền thông và công bằng. Riêng tư mới dừng ở phân tích: ảnh không rời máy, chưa có DP." |
 | 5.4 | ✅ | Cấu hình một lần chạy, `KHỚP` | "Mỗi lần chạy lưu cấu hình, seed, phiên bản mã, mã băm dữ liệu." |
 | 5.3 | ❌ | | "Chạy tập niêm phong sau khi chốt cấu hình cuối, nên chưa mở." |
-| 5.5 | ❌ | | "Mới có báo cáo kiểm chứng, chưa có quyển báo cáo và bản thảo bài báo." |
+| 5.5 | ⚠️ | | "Có khung bài báo, chưa có bản thảo, chưa chọn nơi đăng." |
 
-**Câu nói về tiến độ:** "Em chưa đạt đủ mức Tối thiểu. Để đủ, còn phải train 2 dạng lệch cho phân tán (6 lần chạy, khoảng 1 giờ GPU) và Local-only ở các mức còn lại (90 lần chạy). Máy thuê bị mất kết nối giữa chừng nên phần này chưa có."
+**Câu nói về tiến độ:** "Theo phân mức của tài liệu yêu cầu, đề tài đạt mức Tối thiểu: nghiệm thu Đợt 1 đạt, đủ nghiệm thu Đợt 2, và đã cài FedProx, FedBN. Chưa đạt mức Đạt vì nghiệm thu Đợt 3 chưa đạt (0/8 theo cổng ghi trước) và lượng tử hoá mới làm một phần. Chưa đạt mức Đầy đủ vì demo trên thiết bị thật mới ở quy mô minh họa với 2 máy tính xách tay và mới có khung bài báo."
 
 ## 5. Đo trực tiếp giữa 2 laptop
 
@@ -264,17 +264,19 @@ So sánh phân tán và tập trung, kiểm trọng số, các lần đo tốc �
 | Thầy hỏi | Trả lời |
 |---|---|
 | File Word ghi SGD lr 0,01, sao em dùng 0,02? | "Em dùng batch 128 nên chọn lr 0,02 qua chạy thử, và dùng chung cho cả tập trung lẫn client nên so sánh vẫn công bằng." |
-| Seed sao không phải 42, 43, 44? | "File Word ghi đó là ví dụ. Em dùng 42, 123, 2026, vẫn là 3 seed." |
+| Seed dùng thế nào? | "Đề tài cuối có hai họ: họ 3 seed (42 – 44) cho đường cong theo α, họ 5 seed (42 – 46) cho so sánh thuật toán ở α = 0,1 và α = 0,5; SCAFFOLD-BN chạy 3 seed. Mô hình trên web là hạt giống 42. Các hạt giống chỉ đổi khởi tỉnh và thứ tự dữ liệu, còn cách chia client giữ nguyên theo phân hoạch seed 42." |
 | Dòng float32 trong báo cáo trùng dự đoán chỉ 76,47%? | "Em làm đối chứng chỉ đổi thứ tự ảnh, về toán phải trùng mà float32 vẫn lệch cùng cỡ. Nên không quy cho phân tán. Nguyên nhân cụ thể em chưa chứng minh được." |
 | Flower có tương đương bản tự cài không? | "Trên toàn bộ ảnh chênh 0,11 điểm, nhưng ảnh ngoài đồng chênh 0,96 điểm, lớn hơn dao động giữa các lần chạy. Nên em chưa kết luận tương đương trên mọi nhóm." |
 | 5 client có phải 5 máy thật không? | "Không, 5 client là mô phỏng trên một GPU. Máy thật là phần đo 2 laptop." |
-| Tab 4.1 ghi 96,71%, tab 4.7 ghi 96,85%, số nào đúng? | "Cả hai đúng, khác tập đo. Tab 4.1 là một hạt giống trên tập kiểm tra. Tab 4.7 là trung bình 3 hạt giống trên tập thử riêng, em dùng tab 4.7 để so sánh." |
-| Seed là gì? | "Số cố định phần ngẫu nhiên. Em chạy 3 seed để xem kết quả có do may rủi không, dấu ± là độ dao động." |
+| Tab 4.1 ghi 96,86%, tab 4.7 ghi 97,69%, số nào đúng? | "Cả hai đúng, khác tập đo. Tab 4.1 là tập kiểm định của đề tài (4.613 ảnh: 4.344 PlantVillage + 269 PlantDoc), đây là số em trình bày ở chương 5. Tab 4.7 là quét riêng trên bộ thử 13.101 ảnh, em giữ để so sánh độ nhạy theo mức lệch. Hai bộ số không so trực tiếp với nhau." |
+| Vì sao 4 thuật toán chịu non-IID không thắng? | "Đó là kết quả âm được đo theo luật ghi trước, em báo đúng như đo: 0/8 ô qua cổng thắng, SCAFFOLD-BN 0/4. SCAFFOLD ở α = 0,5 có ý nghĩa thống kê sau Holm (p = 0,044, 5/5 seed dương) nhưng hiệu ứng chỉ 0,97 điểm, dưới ngưỡng 2 điểm đã ghi trước. Nguyên nhân em chỉ đo được một phần: FedBN cho thấy gộp cả thống kê BatchNorm làm hại khi đặc trưng client lệch nhau." |
+| Cổng ghi trước có hợp lý không? | "Cổng đặt trước khi có số: p_Holm ≤ 0,05, hiệu ứng ≥ 0,02 điểm phần trăm, và phần PlantDoc không giảm quá 0,02. Nghiêm ngặt nhưng đúng tinh thần: đề tài chỉ khẳng định được điều thực sự đo, và báo kết quả âm." |
+| Seed là gì? | "Số cố định phần ngẫu nhiên. Em chạy 3 seed cho bảng α và 5 seed cho bảng thuật toán để xem kết quả có do may rủi không, dấu ± là độ dao động." |
 | Client gửi những gì? | "Trọng số, số ảnh, độ biến thiên và các mã để máy chủ đối chiếu. Không gửi ảnh, độ chính xác, loss, thời gian." |
 | Kiểm tra này chống được giả mạo không? | "Không. Nó bắt được trọng số bị đổi trên đường truyền hoặc client khai sai. Ai sửa cả trọng số lẫn mã băm thì không bắt được, vì máy chủ đo chưa có mã hóa." |
 | Số này sao khác báo cáo Đợt 2? | "Đó là hai bộ chạy riêng, khác seed và tập đánh giá. Tụi em không trộn hai bộ số." |
-| Trên PlantDoc thì sao? | "172 ảnh: tập trung 57,56%, phân tán lệch mạnh 40,50%. Tập nhỏ nên phải đọc kèm khoảng tin cậy, và cả tập trung cũng yếu trên ảnh ngoài đồng." |
-| Có tiết kiệm truyền thông không? | "Không. 40 vòng gửi 2.510 MB, gấp 1,65 lần gửi thẳng ảnh. Lợi ích chính là ảnh không rời máy." |
+| Trên PlantDoc thì sao? | "Tập kiểm định có 269 ảnh PlantDoc: tập trung AdamW 54,28%, FedAvg 47,58%, SCAFFOLD 50,93%. Tập nhỏ nên phải đọc kèm khoảng tin cậy, và cả tập trung cũng yếu trên ảnh ngoài đồng." |
+| Có tiết kiệm truyền thông không? | "Không. FedAvg 40 vòng truyền 2.510 MB, bằng 3,1 lần dung lượng 806 MB của 37.238 ảnh huấn luyện thô. Lợi ích chính là ảnh không rời máy, tức quyền riêng tư chứ không phải băng thông." |
 | Sao laptop 2 chậm vậy? | "Chạy 5 client thì học chậm hơn laptop 1 khoảng 9 lần, nguyên nhân chưa kiểm tra. Nên demo trực tiếp em giảm còn 2 client." |
 | Phân tán có đảm bảo riêng tư tuyệt đối không? | "Không. Ảnh không rời máy, nhưng em chưa có DP hay mã hóa nên chưa có bảo đảm toán học." |
 
@@ -301,7 +303,7 @@ cd D:\Federated-Learning-DoAn-TotNghiep-code-train-fedavg-old; $env:PYTHONUTF8 =
 
 Đóng bớt Chrome và game: máy cần khoảng 3 GB RAM trống. Số báo cáo đầy đủ nằm ở `docs/KIEM_CHUNG_PHAN_TAN_TAP_TRUNG.md`.
 
-**Các lệnh này chỉ để trình diễn, số độ chính xác của chúng không dùng để báo cáo:** chạy trên CPU với rất ít ảnh, ít vòng. Số báo cáo lấy từ các run 40 vòng trên GPU trong `runs/v4_sweep` và `runs/v4b`.
+**Các lệnh này chỉ để trình diễn, số độ chính xác của chúng không dùng để báo cáo:** chạy trên CPU với rất ít ảnh, ít vòng. Số báo cáo của đề tài lấy từ các run 40 vòng trên GPU trong `runs/v4_sweep` và `runs/v4b` (bộ cũ) và từ gói kết quả `docs/pc_v3_ket_qua` (bộ đang được web phục vụ).
 
 ## Mục 4 và 5: Chạy Flower trên nhiều client, xem thông số
 
@@ -509,6 +511,8 @@ Bảng đầy đủ ở mục 9 của `docs/KIEM_CHUNG_PHAN_TAN_TAP_TRUNG.md`, n
 | 1 | 1,03 | 0,64 | 2,96 | 2,71 |
 | 0,5 | 1,36 | 0,93 | 3,32 | 4,65 |
 | 0,1 (lệch mạnh) | 3,77 | 2,53 | 9,11 | 17,05 |
+
+**Lưu ý về tập đo:** bảng này là **quét riêng của mục 4.7 trên bộ thử 13.101 ảnh** (trung bình 3 hạt giống), khác tập kiểm định 4.613 ảnh mà đề tài dùng ở chương 5. Nếu thầy hỏi "số 97,69% hay 96,86% mới đúng", trả lời: cả hai đúng nhưng khác tập đo — 96,86% là Centralized AdamW trên tập kiểm định 4.613 ảnh (số em trình bày ở chương 5), 97,69% là của quét riêng ở mục 4.7.
 
 **Ý chính:** gửi và gộp trọng số không gây sai lệch (mục 1, 2). Khoảng cách với tập trung rất nhỏ khi dữ liệu gần đồng nhất và tăng nhanh khi lệch mạnh; PlantDoc chỉ 172 ảnh nên dao động lớn. Trên biểu đồ, điểm IID là run Flower, các điểm α là run một tiến trình; chưa có Local-only ở các α khác 0,1. Phân tán không tiết kiệm băng thông trong cấu hình này; lợi ích là dữ liệu không rời client.
 

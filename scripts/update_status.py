@@ -58,6 +58,8 @@ ALLOWED_DOCS = {
     "THAY_MO_HINH_WEB.md", "REPORT_WORD_WEB_2026-10-20.md", "REVIEW_HOAN_THIEN_2026-10-25.md",
     "GD4_NEN_LUONG_TU_HOA_2026-10-26.md",
     "KIEM_CHUNG_PHAN_TAN_TAP_TRUNG.md", "HUONG_DAN_DEMO_THU_CONG.md",
+    "FILE_HOC_1_LAN_2026-12-02.md", "GIAI_THICH_DE_DUNG_2026-12-02.md", "KE_HOACH_BAO_VE_2026-12-02.md",
+    "KICH_BAN_DEMO_WEB_2026-12-02.md", "PROMPT_TONG_HOP_FILE_HOC_2026-12-02.md",
 }
 # Số liệu từng xuất hiện trong tài liệu cũ và mâu thuẫn với artifact: không được quay lại docs hiện hành.
 FORBIDDEN_NUMBERS = ("97,12", "97.12", "90,44", "90.44")

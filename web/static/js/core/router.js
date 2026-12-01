@@ -18,7 +18,7 @@ export const ROUTES = [
   {
     id: "phuong-phap", step: 3, group: "Báo cáo", chapter: 3, label: "Phương pháp",
     title: "Phương pháp",
-    desc: "Ba cách huấn luyện được so sánh, thuật toán FedAvg, thiết lập thí nghiệm và cách đánh giá",
+    desc: "Ba cách huấn luyện được so sánh, thuật toán FedAvg, thuật toán chịu dữ liệu lệch, thiết lập thí nghiệm và cách đánh giá",
     load: () => import("../pages/methods.js"),
   },
   {
