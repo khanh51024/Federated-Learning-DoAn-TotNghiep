@@ -1,6 +1,6 @@
 """POST /api/inference/all với mô hình int8: lỗi của bản int8 không làm hỏng cả yêu cầu, int8 không gọi Grad-CAM, Centralized* không có shard.
 
-Dùng bản sao gói v4b có thêm mục int8 (tests/test_int8_torchscript.py); registry thật không biết mục int8 nên `_predict` được thay bằng
+Dùng bản sao gói đang dùng, có mục int8 (tests/test_int8_torchscript.py); `_predict` được thay bằng
 đường gọi thẳng `predict_published` trên bản sao, phần còn lại của router (cô lập lỗi, Grad-CAM, shard_context) chạy thật.
 """
 from __future__ import annotations
@@ -17,14 +17,14 @@ from web import demo_evidence
 from web.app import app
 from web.routers import inference
 from web.services import model_service
-from tests.test_int8_torchscript import _add_int8_to_bundle_copy
+from tests.test_int8_torchscript import _bundle_copy_with_int8
 
 ERROR_TEXT = "Grad-CAM không hỗ trợ mô hình int8 (TorchScript lượng tử hoá không có gradient); hãy dùng mô hình fp32 gốc"
 
 
 @pytest.fixture(scope="module")
 def bundle_copy(tmp_path_factory):
-    return _add_int8_to_bundle_copy(tmp_path_factory.mktemp("int8_router"))
+    return _bundle_copy_with_int8(tmp_path_factory.mktemp("int8_router"))
 
 
 @pytest.fixture()

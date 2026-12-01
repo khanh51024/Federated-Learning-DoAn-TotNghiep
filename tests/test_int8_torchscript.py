@@ -89,6 +89,47 @@ def test_build_model_dispatches_on_format_and_grad_cam_is_refused_for_int8():
     assert isinstance(model, torch.jit.ScriptModule)
 
 
+def _bundle_copy_with_int8(tmp_path: Path) -> Path:
+    """Bản sao gói đang dùng; gói PC v3 đã có sẵn mục `fedavg_int8` (int8 dựng từ chính checkpoint `fedavg`), nên sửa bản sao không chạm gói thật."""
+    import json
+    import shutil
+
+    src = bundle.ROOT / bundle.active_bundle_dir()
+    if not (src / "import_manifest.json").is_file():
+        pytest.skip("gói đang dùng không có trên máy này")
+    if not any(m["model_id"] == "fedavg_int8" for m in json.loads((src / "import_manifest.json").read_text(encoding="utf-8"))["models"]):
+        pytest.skip("gói đang dùng không có mục fedavg_int8")
+    root = tmp_path / "bundle"
+    shutil.copytree(src, root)
+    return root
+
+
+def test_int8_end_to_end_in_a_bundle_copy(tmp_path: Path):
+    from PIL import Image
+
+    root = _bundle_copy_with_int8(tmp_path)
+    evidence = de.load_evidence(root)
+    assert evidence["available"], evidence.get("reason")
+    int8 = next(m for m in evidence["models"] if m["model_id"] == "fedavg_int8")
+    assert int8["format"] == "torchscript_int8" and int8["fp32_of"] == "fedavg"
+    assert "format" not in next(m for m in evidence["models"] if m["model_id"] == "fedavg")
+    image = Image.new("RGB", (60, 50), (30, 120, 40))
+    out = de.predict_published(image, "fedavg_int8", root)
+    ref = de.predict_published(image, "fedavg", root)
+    assert out["model_format"] == "torchscript_int8" and "model_format" not in ref
+    assert len(out["top3"]) == 3 and out["predicted_class"] in evidence["classes"]
+    with pytest.raises(ValueError, match="Grad-CAM"):
+        de.explain_published(image, "fedavg_int8", evidence["classes"][0], root)
+
+    # buộc nguồn gốc: sửa fp32_checkpoint_sha256 là gói bị từ chối (fail-closed)
+    import json
+    meta = json.loads((root / "import_manifest.json").read_text(encoding="utf-8"))
+    next(m for m in meta["models"] if m["model_id"] == "fedavg_int8")["fp32_checkpoint_sha256"] = "0" * 64
+    (root / "import_manifest.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    bad = de.load_evidence(root)
+    assert bad["available"] is False and "fp32_checkpoint_sha256" in bad["reason"]
+
+
 def test_quantized_engine_is_x86_or_fbgemm_or_a_clear_error():
     assert de.select_quantized_engine() in de.INT8_ENGINES
     with pytest.raises(ValueError, match="x86_64"):
