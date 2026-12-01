@@ -6,7 +6,7 @@ Kết quả:
     <out>/<tên phần mềm>/SETUP      hướng dẫn cài, bộ cài, dữ liệu kết quả (artifacts), tài liệu triển khai
     <out>/<tên phần mềm>/SOURCE     mã nguồn, test, tập tin chạy (.bat), dữ liệu thử nhỏ
     <out>/<tên phần mềm>/DATABASE   lược đồ và tệp SQLite rỗng của tính năng học cộng đồng
-    <out>/THESIS                    tài liệu văn bản của đồ án
+    <out>/THESIS                    tài liệu văn bản của đồ án + gói kết quả huấn luyện pc_v3_ket_qua (mã nguồn, cấu hình, bảng, biểu đồ)
 
 Danh sách chép là danh sách cho phép (không quét cả repo): không có `.venv`, `runs/`, bộ dữ liệu gốc, `__pycache__`.
 `--dry-run` chỉ in kế hoạch. Tệp có trong danh sách mà không tồn tại trên máy này được báo ở cuối (không dừng chương trình).
@@ -54,6 +54,13 @@ THESIS_DOCS = ("REFERENCES_IEEE.md", "EXPERIMENT_PROTOCOL.md", "DATASET_V4.md", 
                "CAU_HOI_BAO_VE_2026-10-19.md", "CONG_TU_CHOI_ANH_KHONG_PHAI_LA.md", "DANH_GIA_DU_LIEU_MO_HINH_FEDAVG_2026-10-21.md",
                "NEXT_TRAINING_PLAN.md", "REVIEW_HOAN_THIEN_2026-10-25.md", "REPORT_WORD_WEB_2026-10-20.md", "Bao-cao-tien-do-do-an.docx")
 THESIS_DIRS = ("docs/bao_cao_web_20261129", "docs/yeu_cau")
+
+# Gói kết quả huấn luyện do nhóm PC giao (mô hình, mã nguồn, cấu hình, bảng kết quả, biểu đồ, đặc tả).
+PC_PACKAGE_DIR = "docs/pc_v3_ket_qua"
+# Vai trò mô hình trong gói PC mà 13 checkpoint đã nằm trong SETUP/artifacts/model_bundles/pc_v3_s42 (cùng SHA-256).
+PC_ROLES_IN_WEB_BUNDLE = ("centralized_adamw", "centralized_sgd", "fedavg", "scaffold", "local", "int8_dynamic_linear")
+# Ba thuật toán chịu non-IID chưa có trên web: giữ checkpoint kèm model_info.json + validation_metrics.json.
+PC_ROLES_ONLY_HERE = ("fedprox", "moon", "scaffold_bn")
 
 
 @dataclass(frozen=True)
@@ -232,6 +239,106 @@ Chỉ có một CSDL: SQLite, dùng cho tính năng học liên kết cộng đ�
 - Các tệp JSON trong `SETUP\\artifacts` (registry, bằng chứng, chỉ số) là dữ liệu kết quả đọc-chỉ, không phải CSDL.
 """
 
+PC_PACKAGE_README = """# Gói kết quả huấn luyện PC v3 (đợt 2-3)
+
+Thư mục này gom **mô hình đã huấn luyện, bảng kết quả, mã nguồn và cấu hình** của đợt chạy trên máy PC
+(release dữ liệu `pv_pd_v3`, MobileNetV3-Small, 38 lớp, 5 client).
+Trục so sánh xuyên suốt của đề tài: **Tập trung (trần) - FedAvg (hệ thống xây dựng) - Local-only (sàn)**,
+trên cùng tập kiểm định.
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `models/` | 16 mô hình: Central AdamW / SGD, FedAvg, FedProx, MOON, SCAFFOLD, SCAFFOLD-BN, Local-only (5 client), 4 mô hình int8 động. Mỗi thư mục có `model_info.json` (nguồn run, SHA-256) và `validation_metrics.json` (theo nguồn PlantVillage / PlantDoc, `crop_accuracy`). |
+| `results/` | `KET_QUA_TONG_HOP_PC.md/.json` (các câu bắt buộc và bảng P6), E1 (công bằng giữa client), E1 phase D, E2/E3, E4 (client drift theo vòng), E5 (lượng tử hóa), R-DIAG, P6 (`p6/P6_RESULT.json`), `noniid_deploy_select_20261109.json`. |
+| `code/` | Mã đã sinh ra các số trên (xem `code/CODE_MANIFEST.json`). |
+| `configs/` | Cấu hình FedAvg (q17, q18), cấu hình R-DIAG, đặc tả phân hoạch non-IID. |
+| `docs/specs/` | Các đặc tả đã đăng ký trước khi chạy (E1, E4, E5, E2/E3, R-DIAG, FLW, P6 và phụ lục). |
+| `kiem_lai_web/` | Bảng đối chiếu 117 phép so giữa số web tính lại trên CPU và số nhóm PC công bố (0 phép lệch quá dung sai 0,002). |
+
+Mọi mô hình trong gói: α = 0,1, seed 42, round/epoch cuối (quy tắc `checkpoint_last`), trừ khi `model_info.json` ghi khác.
+Số trong `validation_metrics.json` là **số trên tập kiểm định (4.613 ảnh: PlantVillage 4.344 + PlantDoc 269)**,
+tính lại từ logit đã lưu; không phải kết quả test cuối.
+
+## Về các tệp checkpoint trong thư mục nộp này
+
+- **13 checkpoint của gói web** (Central AdamW/SGD, FedAvg, SCAFFOLD, Local-only 00-04, 4 bản int8) **không** nằm trong
+  `THESIS/pc_v3_ket_qua/models/` mà nằm ở `SETUP/artifacts/model_bundles/pc_v3_s42/` — cùng tệp, cùng SHA-256,
+  dùng trực tiếp bởi web. Không chép trùng để bản nộp không thừa ~100 MB.
+- **Ba checkpoint chỉ có ở đây**: `models/fedprox/`, `models/moon/`, `models/scaffold_bn/` — ba thuật toán chịu non-IID
+  chưa được đưa lên web. Kèm `model_info.json` và `validation_metrics.json` để kiểm chứng lại.
+
+## Cài đặt và tái lập
+
+- Python 3.11.9, torch 2.6.0+cu124, Windows 11, GPU RTX 2060 SUPER (8 GiB). Suy luận CPU cũng chạy được.
+- Mã trong `code/` đã được thay đường dẫn tuyệt đối bằng đường dẫn tương đối hoặc `<WORKSPACE_ROOT>`; khi chạy lại,
+  thay `<WORKSPACE_ROOT>` bằng thư mục gốc làm việc của bạn. `CODE_MANIFEST.json` ghi SHA-256 gốc và SHA-256 sau khi thay đường dẫn.
+- Sinh lại phân hoạch non-IID: đặc tả `configs/partition_spec_v4.json` (12 kịch bản), `configs/PARTITION_SPEC_V5_SUPPLEMENT.json`
+  và khóa SHA `configs/PARTITION_V5_LOCK.json`; mã bổ sung α = 100 là `code/partition/gen_alpha100_v5.py`.
+  Lưu ý trung thực: bộ sinh gốc `generate_partitions_v4.py` không kèm theo gói, nên không sinh lại được từ đầu nếu không có bản đó.
+- Bộ dữ liệu ảnh (`pv_pd_v3`) không kèm theo; web, chẩn đoán ảnh và mọi số trong báo cáo chạy được mà không cần bộ ảnh gốc.
+
+Lệnh sinh lại từng bảng (chạy từ thư mục gốc làm việc, với `python -I -B`):
+
+| Bảng | Lệnh |
+|---|---|
+| E1 (độ chính xác theo client, công bằng) | `code/pc_r9/e1_fairness.py <out_dir>` |
+| E4 (client drift theo vòng) | `code/pc_r9/e4_divergence_r2.py <out_dir>` |
+| E5 (lượng tử hóa int8) | `code/pc_r9/e5_int8.py` - xem `docs/specs/E5_SPEC.md` |
+| E2/E3 (suy luận chung, rồi phân tích) | `code/pc_r9/e23_predict.py <out_dir>` rồi `code/pc_r9/e23_analysis.py` |
+| Danh sách mô hình cho P6 | `code/pc_r9/build_p6_list.py <out_json>` |
+| P6 (test cuối, chạy đúng một lần) | `code/pc_r9/p6_final_test_v3.py {dryrun|final|analysis_only} <out_dir> <cache_dir> <list_json> <list_sha>` |
+| Hình báo cáo | `code/pc_r9/make_report_figures.py <thư mục pc_v3_ket_qua>` |
+
+## Kết quả chính
+
+Chi tiết và bảng đầy đủ: `results/KET_QUA_TONG_HOP_PC.md`. Mọi ô có seed là trung bình ± độ lệch chuẩn.
+
+- **Giải pháp được chọn trên validation:** SCAFFOLD (α = 0,1, 3 seed): G = 0,9008 ± 0,0157, so với FedAvg 0,8829 ± 0,0034 (dG = +0,0179).
+- **Test cuối P6 (chạy một lần, mô tả):** trên EXT-FINAL (ảnh hiện trường, ngoài miền, 7 lớp) accuracy mọi nhóm từ 3 seed trở lên
+  nằm trong 0,10-0,17, tức mô hình **không tổng quát hóa tốt** ra ảnh hiện trường.
+- **Tập legacy:** PD-172, PD-463 và PV-legacy là "legacy test đã dùng 3 lần (Q5 / Q6 / Q11b)".
+- **int8 động (chỉ lớp Linear):** file TorchScript 4,36 so với 6,24 MB (-30%), macro-F1 validation thay đổi <= 0,0015.
+  Lượng tử hóa tĩnh sụp đổ (macro-F1 0,03-0,06) nên không đưa vào.
+- **E2 (PlantDoc, 269 ảnh):** không bác bỏ H0 sau Holm (min p_holm 0,135).
+- **E3:** FedAvg 40 vòng truyền 3,1x dung lượng ảnh thô (2.510 MB so với 806 MB) - không phải tiết kiệm băng thông.
+- **FLW-A:** 3/3 seed bit-exact (40 round + checkpoint cuối); `flower_exact` là cổng tương đương của điều phối và truyền tải.
+
+## An toàn dữ liệu
+
+Gói này không chứa ảnh, manifest dữ liệu, tên ảnh của tập ngoài (EXT), logit của P6 hay checkpoint ngoài 16 mô hình ở `models/`.
+Tập kiểm thử cuối chỉ được mở một lần trong P6.
+
+Bản gốc của gói: nhánh `pc-v3-ket-qua-20261110` (commit `16f0be1a4`), mã băm `import_manifest.json` = `5b21a33d04fca8a0...`.
+"""
+
+
+def add_pc_package(items: list[Item], missing: list[str]) -> None:
+    """Gói kết quả huấn luyện của nhóm PC -> THESIS/pc_v3_ket_qua/.
+
+    Mọi tệp .pt của gói nằm trong `models/`. 13 checkpoint đã có trong SETUP/artifacts/model_bundles/pc_v3_s42 (cùng SHA-256)
+    nên không chép lại: chép trùng làm thư mục nộp nặng thêm ~100 MB. Ba checkpoint thuật toán chịu non-IID
+    (FedProx, MOON, SCAFFOLD-BN) chưa có trên web nên được giữ lại kèm `model_info.json` + `validation_metrics.json`.
+    """
+    base = ROOT / PC_PACKAGE_DIR
+    if not base.exists():
+        missing.append(PC_PACKAGE_DIR)
+        return
+    for path in walk(PC_PACKAGE_DIR):
+        rel = path.relative_to(base).as_posix()
+        if path.suffix == ".pt" and pc_checkpoint_role(rel) in PC_ROLES_IN_WEB_BUNDLE:
+            continue  # trùng với gói trong SETUP
+        items.append(Item(path, f"{THESIS}/pc_v3_ket_qua/{rel}"))
+
+
+def pc_checkpoint_role(relative: str) -> str | None:
+    """Vai trò mô hình của một đường dẫn .pt trong `models/` của gói PC, ví dụ `local/client_00/checkpoint_best.pt` -> 'local'."""
+    parts = relative.split("/")
+    if len(parts) < 3 or parts[0] != "models":
+        return None
+    return parts[1]
+
 
 def build_plan(name: str = "CropFed") -> tuple[list[Item], list[str]]:
     items: list[Item] = []
@@ -265,7 +372,8 @@ def build_plan(name: str = "CropFed") -> tuple[list[Item], list[str]]:
               Item(None, f"{app}/{SETUP}/THONG_TIN_DATASET.txt", DATASET_INFO),
               Item(None, f"{app}/{DATABASE}/schema.sql", schema_sql()),
               Item(None, f"{app}/{DATABASE}/README.md", DATABASE_README),
-              Item(None, f"{app}/{DATABASE}/community.sqlite3", None)]
+              Item(None, f"{app}/{DATABASE}/community.sqlite3", None),
+              Item(None, f"{THESIS}/pc_v3_ket_qua/README.md", PC_PACKAGE_README)]
 
     for doc in THESIS_DOCS:
         if (ROOT / "docs" / doc).is_file():
@@ -279,6 +387,7 @@ def build_plan(name: str = "CropFed") -> tuple[list[Item], list[str]]:
             continue
         for path in walk(d):
             items.append(Item(path, f"{THESIS}/{path.relative_to(ROOT / 'docs').as_posix()}"))
+    add_pc_package(items, missing)
     return items, missing
 
 

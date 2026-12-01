@@ -180,6 +180,7 @@ WEB_RUNS_GLOB = "artifacts/web_runs"
 MODEL_BUNDLES_PREFIX = _bundle.BUNDLES_DIR      # gói mô hình dựng từ các run (scripts/import_run_bundle.py); gói không phải gói đang dùng là bản lưu để lùi
 TRAIN_V4_RUNS_PREFIX = "runs/v4"           # đầu ra scripts/train_v4.py (runs/v4, runs/v4b...) kéo về từ máy GPU thuê, ngoài git
 KAGGLE_RESULTS_DIR = "results/fedavg"
+PC_PACKAGE_PREFIX = "docs/pc_v3_ket_qua"   # gói kết quả huấn luyện PC v3 do nhóm PC giao (mô hình + mã nguồn + bảng kết quả)
 
 # ---------------------------------------------------------------------------
 # Vai trò (role) — trả lời "model này dùng vào việc gì"

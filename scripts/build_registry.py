@@ -893,6 +893,12 @@ def build_artifact_catalog(models: list[dict[str, Any]]) -> tuple[list[dict[str,
         elif rel.startswith(reg.TRAIN_V4_RUNS_PREFIX):
             add("train_v4_runs", reg.ROLE_TECHNICAL_DEMO,
                 "Checkpoint đợt train v4 (scripts/train_v4.py, máy GPU thuê) chưa đánh giá/promote — số liệu chỉ dùng sau scripts/eval_trained_v4.py", rel)
+        elif rel.startswith(reg.PC_PACKAGE_PREFIX + "/"):
+            add("pc_v3_ket_qua_package", reg.ROLE_CURRENT,
+                "Gói kết quả huấn luyện PC v3 do nhóm PC giao (docs/pc_v3_ket_qua, nhánh pc-v3-ket-qua-20261110). "
+                "13 checkpoint đã có trong gói web artifacts/model_bundles/pc_v3_s42 (cùng SHA-256); "
+                "3 checkpoint thuật toán chịu non-IID (FedProx, MOON, SCAFFOLD-BN) chỉ có ở đây — "
+                "số liệu trên tập kiểm định, xem results/KET_QUA_TONG_HOP_PC.md", rel)
         elif rel.startswith(reg.KAGGLE_RESULTS_DIR + "/"):
             oid = _lfs_pointer_oid(path)
             if oid:

@@ -42,6 +42,29 @@ def test_plan_carries_the_active_model_bundle(plan):
     assert "CropFed/SOURCE/web/app.py" in targets and "CropFed/SOURCE/requirements.txt" in targets
 
 
+def test_plan_carries_the_pc_training_package(plan):
+    """Gói kết quả huấn luyện của nhóm PC phải có trong THESIS: mã nguồn, cấu hình, bảng kết quả, biểu đồ."""
+    items, _missing = plan
+    targets = {i.target for i in items}
+    assert "THESIS/pc_v3_ket_qua/code/CODE_MANIFEST.json" in targets
+    assert "THESIS/pc_v3_ket_qua/configs/partition_spec_v4.json" in targets
+    assert "THESIS/pc_v3_ket_qua/results/KET_QUA_TONG_HOP_PC.md" in targets
+    assert "THESIS/pc_v3_ket_qua/results/figures/F1_macroF1_theo_alpha.png" in targets
+    assert "THESIS/pc_v3_ket_qua/kiem_lai_web/KIEM_LAI_VALIDATION.json" in targets
+    # Ba thuật toán chịu non-IID chưa có trên web: phải kèm checkpoint.
+    for role in ("fedprox", "moon", "scaffold_bn"):
+        assert f"THESIS/pc_v3_ket_qua/models/{role}/checkpoint_best.pt" in targets
+
+
+def test_plan_does_not_ship_checkpoints_already_in_the_setup_bundle(plan):
+    """13 checkpoint đã nằm trong SETUP/artifacts/model_bundles/pc_v3_s42: không chép lại vào THESIS (trùng ~100 MB)."""
+    items, _missing = plan
+    shipped = {i.target for i in items}
+    for role in ("centralized_adamw", "centralized_sgd", "fedavg", "scaffold", "local", "int8_dynamic_linear"):
+        assert f"THESIS/pc_v3_ket_qua/models/{role}/checkpoint_best.pt" not in shipped
+        assert not any(t.startswith(f"THESIS/pc_v3_ket_qua/models/{role}/") and t.endswith(".pt") for t in shipped)
+
+
 def test_schema_and_empty_database_match_the_store(tmp_path):
     sql = bs.schema_sql()
     for table in ("meta", "heads", "rounds", "codes", "participants", "updates", "events"):

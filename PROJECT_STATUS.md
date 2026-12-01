@@ -1,6 +1,6 @@
 # PROJECT STATUS — Federated Learning PlantVillage
 
-> **Cập nhật lúc:** 2026-12-01 10:42 · sinh tự bởi `scripts/update_status.py`
+> **Cập nhật lúc:** 2026-12-01 18:53 · sinh tự bởi `scripts/update_status.py`
 > **Đánh giá hiện tại:** DEMO KỸ THUẬT DÙNG ĐƯỢC — CHƯA nghiệm thu khoa học (7 mục BLOCKED cần dữ liệu/máy train, 3 mục kỹ thuật chưa XONG)
 >
 > File này là nguồn thống kê DUY NHẤT về tiến độ. Checklist do máy chấm từ sự thật trên đĩa;
@@ -24,7 +24,7 @@
 
 | # | Hạng mục | Trạng thái | Bằng chứng (máy kiểm) |
 |---|---|---|---|
-| 1 | Registry v2 + danh mục mọi checkpoint trên đĩa | ✅ XONG | schema v2; 24 model; 106 file .pt đều có tên (21 trong model, 85 trong nhóm) |
+| 1 | Registry v2 + danh mục mọi checkpoint trên đĩa | ✅ XONG | schema v2; 24 model; 122 file .pt đều có tên (21 trong model, 101 trong nhóm) |
 | 2 | Smoke cách ly khỏi slot canonical | ✅ XONG | slot canonical không chứa smoke; 3 checkpoint smoke nằm ở artifacts/checkpoints/smoke/ |
 | 3 | Một engine train (pipeline Kaggle cũ đã gỡ) | ✅ XONG | engine duy nhất là src/; pipeline Kaggle/stage* cũ đã gỡ khỏi repo (còn trong tag archive/truoc-don-dep-20261201) |
 | 4 | Web tách router/service, inference đi một cửa | ✅ XONG | app.py chỉ mount router; inference chỉ đi qua web/services/model_service.py (cổng web_visible) |
@@ -183,6 +183,7 @@ _Checkpoint synthetic smoke (accuracy 1.0 / 0.0263 do dữ liệu dummy). CẤM 
 | Nhóm | Số file | Vai trò | Mô tả |
 |---|---|---|---|
 | `kaggle_run_lfs_pointer` | 6 | historical | Checkpoint run Kaggle canonical: chỉ còn con trỏ Git-LFS, bytes thật KHÔNG có trên máy (repo không có remote) — cần tải lại từ Kaggle |
+| `pc_v3_ket_qua_package` | 16 | current | Gói kết quả huấn luyện PC v3 do nhóm PC giao (docs/pc_v3_ket_qua, nhánh pc-v3-ket-qua-20261110). 13 checkpoint đã có trong gói web artifacts/model_bundles/pc_v3_s42 (cùng SHA-256); 3 checkpoint thuật toán chịu non-IID (FedProx, MOON, SCAFFOLD-BN) chỉ có ở đây — số liệu trên tập kiểm định, xem results/KET_QUA_TONG_HOP_PC.md |
 | `train_v4_runs` | 64 | technical_demo | Checkpoint đợt train v4 (scripts/train_v4.py, máy GPU thuê) chưa đánh giá/promote — số liệu chỉ dùng sau scripts/eval_trained_v4.py |
 | `web_runs` | 15 | technical_demo | Checkpoint từ run do web khởi động (smoke Flower hoặc demo huấn luyện); chưa có bằng chứng khoa học |
 
@@ -267,7 +268,7 @@ _Checkpoint synthetic smoke (accuracy 1.0 / 0.0263 do dữ liệu dummy). CẤM 
 | Pre-demo check | **technical_demo_ready** | artifacts/pre_demo_check.json |
 | Final acceptance | technical **fail** / scientific **blocked** | 0 blocker khoa học — **CŨ**: mã nguồn đã đổi kể từ lần chạy |
 | Network artifact | **CHƯA CÓ run mạng khoa học (artifact hiện tại là smoke kỹ thuật)** | artifacts/network_artifact_validation.json |
-| Danh mục checkpoint | **complete** | 106 file .pt, vô danh: 0 |
+| Danh mục checkpoint | **complete** | 122 file .pt, vô danh: 0 |
 
 ## 7. Nhật ký (khối dưới đây TỰ TAY SỬA)
 
