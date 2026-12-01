@@ -50,7 +50,7 @@ Nói trước khi hội đồng hỏi:
 
 > Mô hình = **một cái máy tính nhỏ đã được dạy nhận diện lá cây**. Giống cái "bộ não nhân tạo" gồm hàng triệu **con số** (gọi là trọng số). Ban đầu các con số này **ngẫu nhiên** — máy chưa biết gì cả.
 
-Trong đồ án: **MobileNetV3-Small**, khoảng **2,5 triệu tham số**, đầu ra **38 nhóm**, khởi tạo từ **ImageNet** (đã học sẵn 1 triệu ảnh đa dạng → học nhanh hơn, đạt cao hơn từ đầu). Chọn mô hình nhẹ vì bài toán hướng tới **chạy được trên điện thoại tại hiện trường**.
+Trong đồ án: **MobileNetV3-Small**, **1.556.806 tham số**, đầu ra **38 nhóm**, khởi tạo từ **ImageNet** (đã học sẵn 1 triệu ảnh đa dạng → học nhanh hơn, đạt cao hơn từ đầu). Chọn mô hình nhẹ vì bài toán hướng tới **chạy được trên điện thoại tại hiện trường**.
 
 ## 1.2. "Dữ liệu" và "nhãn"
 
@@ -168,7 +168,7 @@ Trong đồ án:
 > - **Trùng khớp từng ký tự** → dữ liệu truyền qua mạng **nguyên vẹn 100%**.
 > - **Khác** → cảnh báo / loại bỏ cập nhật đó.
 
-Đã đo: **2.400 lượt hash hai chiều trên 6 run Flower** (mỗi run 40 vòng × 5 client) → **tất cả đạt**. Sai lệch gộp lớn nhất: **2,98e-08**.
+Đã đo: **2.400 lượt hash hai chiều trên 6 run Flower** (mỗi run 40 vòng × 5 client) → **tất cả đạt**. Sai lệch gộp lớn nhất mỗi run: từ **2,98e-08** đến **2,38e-07** (mức làm tròn số thực).
 
 ## 1.13. "BatchNorm", "SCAFFOLD" và 3 thuật toán còn lại — có thể bị hỏi
 
@@ -315,7 +315,7 @@ Kết quả: **0/8 phép so đạt**; **SCAFFOLD-BN 0/4**.
 | Hạng mục | Kết quả |
 |---|---|
 | SHA-256 hai chiều trên Flower | **2.400 lượt / 6 run → tất cả đạt** |
-| Sai lệch gộp lớn nhất | **2,98e-08** |
+| Sai lệch gộp lớn nhất mỗi run | **2,98e-08 đến 2,38e-07** |
 | Pre-flight hash | 30 lượt, đạt |
 | Chấm lại tập kiểm định trên CPU | **14/14 phép so khớp tuyệt đối** |
 | Kiểm tra trùng ảnh bản phát hành | **0 phần tử trùng**; mọi cách chia client là tập con của tập học |
@@ -648,6 +648,7 @@ Kết quả: **0/8 phép so đạt**; **SCAFFOLD-BN 0/4**.
 |---|---|
 | `docs/WEB_DEMO_GD1_GD2.md` | **Nguồn số liệu và cấu trúc web.** Bảng mapping trang ↔ API. Trình tự demo chuẩn. |
 | `docs/KICH_BAN_DEMO_WEB_2026-12-02.md` | Kịch bản 8 cảnh + lời dẫn viết sẵn (bản đầy đủ hơn Mục 4 ở đây). |
+| `docs/GIAI_THICH_KY_THUAT_PHUONG_PHAP_2026-12-02.md` | **Công thức và mục đích của từng phương pháp** trên web (lý thuyết lẫn demo): FedAvg, SCAFFOLD, FedProx, FedBN, MOON, Dirichlet, chỉ số, nén, SHA-256, Grad-CAM, cộng đồng, Flower. |
 | `docs/KE_HOACH_BAO_VE_2026-12-02.md` | Kế hoạch bảo vệ 15 phút, chia người nói, slide tối thiểu, **bảng đối chiếu số 3 chiều (web / luận văn / mã)**. |
 | `docs/HUONG_DAN_DEMO_THU_CONG.md` | Demo thủ công 2 laptop, đo LAN, bảng "mã → mức → thấy → nói". |
 | `docs/GIAI_THICH_DE_DUNG_2026-12-02.md` | Bản giải thích dễ hiểu (bản này gộp lại). |

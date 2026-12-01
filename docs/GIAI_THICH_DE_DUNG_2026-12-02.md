@@ -66,7 +66,7 @@ Khi hội đồng hỏi "sao điểm thấp thế?" → đây là câu trả l�
 > Những con số này ban đầu là **ngẫu nhiên** (máy chưa biết gì cả).
 
 Ví dụ để hội đồng hỏi:
-> "Có thể hỏi: bao nhiêu con số? → **MobileNetV3-Small, khoảng 2,5 triệu tham số**, mô hình rất nhẹ, chạy được trên điện thoại."
+> "Có thể hỏi: bao nhiêu con số? → **MobileNetV3-Small, khoảng 1,56 triệu tham số**, mô hình rất nhẹ, chạy được trên điện thoại."
 
 ### 1.2. "Dữ liệu" (data) và "nhãn" (label)
 
