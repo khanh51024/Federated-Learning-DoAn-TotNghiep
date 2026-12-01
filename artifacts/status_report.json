@@ -139,7 +139,7 @@
   ],
   "gates": {
     "provenance": {
-      "generated_at": "2026-11-28T02:30:32",
+      "generated_at": "2026-12-01T10:19:07",
       "status": "unverified",
       "critical_issues": [
         "fedavg_checkpoint_missing",
@@ -151,7 +151,7 @@
       "source": "artifacts/artifact_provenance_validation.json"
     },
     "pre_demo_check": {
-      "generated_at": "2026-11-28T02:30:40",
+      "generated_at": "2026-12-01T10:19:11",
       "overall": "technical_demo_ready",
       "source": "artifacts/pre_demo_check.json"
     },
@@ -165,7 +165,7 @@
       "source": "artifacts/final_acceptance.json"
     },
     "network_artifact": {
-      "generated_at": "2026-11-28T02:30:37",
+      "generated_at": "2026-12-01T10:19:19",
       "ok": false,
       "require_real_clients": false,
       "source": "artifacts/network_artifact_validation.json"
@@ -212,14 +212,14 @@
       "id": "no_hardcode",
       "title": "Không hardcode đường dẫn artifact",
       "status": "CHƯA",
-      "detail": "11 chỗ hardcode đường dẫn artifacts/ (quét AST): ['scripts/demo_show.py:280', 'scripts/demo_show.py:274', 'scripts/demo_show.py:276', 'scripts/demo_show.py:278', 'scripts/demo_show.py:295']",
+      "detail": "10 chỗ hardcode đường dẫn artifacts/ (quét AST): ['scripts/demo_show.py:280', 'scripts/demo_show.py:274', 'scripts/demo_show.py:276', 'scripts/demo_show.py:278', 'scripts/demo_show.py:295']",
       "unlock": []
     },
     {
       "id": "docs_clean",
       "title": "Dọn tài liệu mâu thuẫn",
       "status": "CHƯA",
-      "detail": "tài liệu ngoài danh mục: gốc=['YEU_CAU_THANH_VIEN_WEB_20261127 (1).md'] docs=['HUONG_DAN_DEMO_THU_CONG.md']",
+      "detail": "tài liệu ngoài danh mục: gốc=[] docs=['HUONG_DAN_DEMO_THU_CONG.md']",
       "unlock": []
     },
     {
@@ -254,7 +254,7 @@
       "id": "full_tests",
       "title": "Full tests pass trên mã nguồn hiện tại",
       "status": "CHƯA",
-      "detail": "technical_acceptance=fail; nhóm lỗi: ['other_tests']",
+      "detail": "kết quả cũ (2026-11-28T02:39:37) không còn khớp mã nguồn hiện tại — chạy lại --full-gates",
       "unlock": []
     },
     {

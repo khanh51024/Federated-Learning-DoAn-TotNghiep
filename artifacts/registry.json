@@ -4065,7 +4065,7 @@
         "status": "pass",
         "sample": "artifacts/sample_test_leaf.jpg",
         "top1": "Corn_(maize)___healthy",
-        "top1_confidence_pct": 71.92
+        "top1_confidence_pct": 71.48
       },
       "web_visible": true,
       "web_gate_failures": [],
@@ -4974,7 +4974,7 @@
   },
   "gates": {
     "provenance": {
-      "generated_at": "2026-11-28T02:30:32",
+      "generated_at": "2026-12-01T10:19:07",
       "status": "unverified",
       "critical_issues": [
         "fedavg_checkpoint_missing",
@@ -4986,7 +4986,7 @@
       "source": "artifacts/artifact_provenance_validation.json"
     },
     "pre_demo_check": {
-      "generated_at": "2026-11-28T02:30:40",
+      "generated_at": "2026-12-01T10:19:11",
       "overall": "technical_demo_ready",
       "source": "artifacts/pre_demo_check.json"
     },
@@ -5000,7 +5000,7 @@
       "source": "artifacts/final_acceptance.json"
     },
     "network_artifact": {
-      "generated_at": "2026-11-28T02:30:37",
+      "generated_at": "2026-12-01T10:19:19",
       "ok": false,
       "require_real_clients": false,
       "source": "artifacts/network_artifact_validation.json"
