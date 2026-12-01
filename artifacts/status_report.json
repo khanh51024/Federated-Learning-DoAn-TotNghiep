@@ -139,7 +139,7 @@
   ],
   "gates": {
     "provenance": {
-      "generated_at": "2026-12-01T10:19:07",
+      "generated_at": "2026-12-01T10:20:55",
       "status": "unverified",
       "critical_issues": [
         "fedavg_checkpoint_missing",
@@ -151,7 +151,7 @@
       "source": "artifacts/artifact_provenance_validation.json"
     },
     "pre_demo_check": {
-      "generated_at": "2026-12-01T10:19:11",
+      "generated_at": "2026-12-01T10:21:00",
       "overall": "technical_demo_ready",
       "source": "artifacts/pre_demo_check.json"
     },
@@ -165,7 +165,7 @@
       "source": "artifacts/final_acceptance.json"
     },
     "network_artifact": {
-      "generated_at": "2026-12-01T10:19:19",
+      "generated_at": "2026-12-01T10:21:09",
       "ok": false,
       "require_real_clients": false,
       "source": "artifacts/network_artifact_validation.json"
@@ -196,9 +196,9 @@
     },
     {
       "id": "single_engine",
-      "title": "Một engine train (pipeline cũ gom vào legacy/)",
+      "title": "Một engine train (pipeline Kaggle cũ đã gỡ)",
       "status": "XONG",
-      "detail": "engine duy nhất là src/; pipeline Kaggle/stage* nằm trong legacy/ (chạy riêng: pytest legacy/tests)",
+      "detail": "engine duy nhất là src/; pipeline Kaggle/stage* cũ đã gỡ khỏi repo (còn trong tag archive/truoc-don-dep-20261201)",
       "unlock": []
     },
     {
@@ -247,7 +247,7 @@
       "id": "deps",
       "title": "Dependency khai báo một nơi (pyproject = requirements)",
       "status": "XONG",
-      "detail": "17 dependency trùng giữa pyproject.toml và requirements.txt; ghim cũ nằm ở legacy/pyproject.toml",
+      "detail": "17 dependency trùng giữa pyproject.toml và requirements.txt",
       "unlock": []
     },
     {

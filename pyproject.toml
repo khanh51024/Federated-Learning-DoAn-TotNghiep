@@ -9,7 +9,6 @@ description = "Federated Learning PlantVillage (MobileNetV3-Small, Flower, FedAv
 authors = [{ name = "FL Research Team" }]
 requires-python = ">=3.11"
 # Khai báo MỘT nơi: danh sách này phải trùng requirements.txt (PROJECT_STATUS.md tự kiểm).
-# Pipeline Kaggle cũ có ghim phiên bản riêng ở legacy/pyproject.toml.
 dependencies = [
     "torch>=2.1.0",
     "torchvision>=0.16.0",
@@ -50,7 +49,7 @@ python-interpreter-path = ".venv/Scripts/python.exe"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["legacy", ".venv", ".git", "artifacts", "results", "data", "pytest-of-*"]
+norecursedirs = [".venv", ".git", "artifacts", "results", "data", "pytest-of-*"]
 
 [tool.pyright]
 extraPaths = ["."]

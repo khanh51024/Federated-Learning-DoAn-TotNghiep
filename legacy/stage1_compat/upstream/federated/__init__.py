@@ -1,2 +1,0 @@
-"""Flower FedAvg baseline."""
-

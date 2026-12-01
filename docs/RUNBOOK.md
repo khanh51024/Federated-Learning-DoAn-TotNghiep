@@ -11,7 +11,7 @@
    (`artifacts/checkpoints/{centralized,fedavg}_best.pt`) — code đã chặn,
    nhưng nếu thêm script mới phải giữ nguyên tắc này.
 4. Sau khi làm xong: `python scripts/update_status.py`.
-5. Engine duy nhất là `src/`. Pipeline Kaggle/stage* cũ nằm ở `legacy/` (chạy riêng, xem `legacy/README.md`).
+5. Engine duy nhất là `src/`. Pipeline Kaggle/stage* cũ đã gỡ khỏi repo (còn trong tag git `archive/truoc-don-dep-20261201`).
 6. Máy này chỉ CPU: **không train**. Train ở ngoài rồi nhận kết quả theo mục 7.
 
 ## 0. Kiểm tra dataset gốc (điều kiện cho mọi run khoa học)
@@ -183,5 +183,4 @@ trong `artifacts/registry.json` và mục 2 của `PROJECT_STATUS.md`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q                 # test hiện hành (tests/)
-.\.venv\Scripts\python.exe -m pytest legacy/tests -q    # test pipeline cũ (một số cần dữ liệu gốc/EOL CRLF)
 ```

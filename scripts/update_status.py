@@ -202,9 +202,9 @@ def check_single_engine(ctx: Ctx) -> Result:
     leftovers += [p.name for p in ROOT.glob("kaggle_*.ipynb")] + [p.name for p in ROOT.glob("release_manifest_v*.json")]
     if leftovers:
         return Result(TODO, f"còn ở gốc repo: {sorted(leftovers)}")
-    if not (ROOT / "legacy").is_dir():
-        return Result(TODO, "thiếu thư mục legacy/")
-    return Result(DONE, "engine duy nhất là src/; pipeline Kaggle/stage* nằm trong legacy/ (chạy riêng: pytest legacy/tests)")
+    if (ROOT / "legacy").exists():
+        return Result(TODO, "còn thư mục legacy/ (engine thứ hai); pipeline Kaggle cũ đã gỡ khỏi repo")
+    return Result(DONE, "engine duy nhất là src/; pipeline Kaggle/stage* cũ đã gỡ khỏi repo (còn trong tag archive/truoc-don-dep-20261201)")
 
 
 def check_web_split(ctx: Ctx) -> Result:
@@ -326,9 +326,7 @@ def check_deps(ctx: Ctx) -> Result:
             TODO,
             f"pyproject.toml và requirements.txt lệch: chỉ ở pyproject={sorted(declared - required)}; chỉ ở requirements={sorted(required - declared)}",
         )
-    if not (ROOT / "legacy/pyproject.toml").is_file():
-        return Result(TODO, "thiếu legacy/pyproject.toml (ghim phiên bản của pipeline cũ)")
-    return Result(DONE, f"{len(required)} dependency trùng giữa pyproject.toml và requirements.txt; ghim cũ nằm ở legacy/pyproject.toml")
+    return Result(DONE, f"{len(required)} dependency trùng giữa pyproject.toml và requirements.txt")
 
 
 def check_full_tests(ctx: Ctx) -> Result:
@@ -679,7 +677,7 @@ def check_reports_synced(ctx: Ctx) -> Result:
 ITEMS = [
     Item("registry", "Registry v2 + danh mục mọi checkpoint trên đĩa", check_registry),
     Item("smoke_isolated", "Smoke cách ly khỏi slot canonical", check_smoke_isolated),
-    Item("single_engine", "Một engine train (pipeline cũ gom vào legacy/)", check_single_engine),
+    Item("single_engine", "Một engine train (pipeline Kaggle cũ đã gỡ)", check_single_engine),
     Item("web_split", "Web tách router/service, inference đi một cửa", check_web_split),
     Item("no_hardcode", "Không hardcode đường dẫn artifact", check_no_hardcode),
     Item("docs_clean", "Dọn tài liệu mâu thuẫn", check_docs_clean),
@@ -1062,7 +1060,7 @@ def render(registry: dict[str, Any], journal: str, ctx: Ctx, results: list[tuple
     out += ["## 1. Hướng chính thức", ""]
     out += [f"- **Luồng một chiều:** {direction.get('flow')}",
             f"- **Kết quả hiện hành:** họ `{direction.get('current_family')}`, protocol `{direction.get('protocol_id')}`.",
-            "- **Engine trong repo:** `src/` (Flower demo, evaluator, web). Pipeline Kaggle cũ nằm ở `legacy/` — chỉ để tra cứu/tái lập lịch sử.",
+            "- **Engine trong repo:** `src/` (Flower demo, evaluator, web). Pipeline Kaggle cũ đã gỡ khỏi repo (còn trong tag `archive/truoc-don-dep-20261201`).",
             "- **Máy này:** CPU, không train; chỉ nhận kết quả đã train rồi kiểm hash + test.", ""]
 
     fam_count: dict[str, int] = {}

@@ -1,6 +1,6 @@
 # PROJECT STATUS — Federated Learning PlantVillage
 
-> **Cập nhật lúc:** 2026-12-01 10:19 · sinh tự bởi `scripts/update_status.py`
+> **Cập nhật lúc:** 2026-12-01 10:21 · sinh tự bởi `scripts/update_status.py`
 > **Đánh giá hiện tại:** DEMO KỸ THUẬT DÙNG ĐƯỢC — CHƯA nghiệm thu khoa học (7 mục BLOCKED cần dữ liệu/máy train, 4 mục kỹ thuật chưa XONG)
 >
 > File này là nguồn thống kê DUY NHẤT về tiến độ. Checklist do máy chấm từ sự thật trên đĩa;
@@ -10,7 +10,7 @@
 
 - **Luồng một chiều:** train ngoài repo (Kaggle/branch) -> bundle + manifest + SHA-256 -> import/kiểm hash -> registry -> status/web/báo cáo
 - **Kết quả hiện hành:** họ `published_demo`, protocol `mixed_pv_pd_v3_pc_r4_seed42_validation`.
-- **Engine trong repo:** `src/` (Flower demo, evaluator, web). Pipeline Kaggle cũ nằm ở `legacy/` — chỉ để tra cứu/tái lập lịch sử.
+- **Engine trong repo:** `src/` (Flower demo, evaluator, web). Pipeline Kaggle cũ đã gỡ khỏi repo (còn trong tag `archive/truoc-don-dep-20261201`).
 - **Máy này:** CPU, không train; chỉ nhận kết quả đã train rồi kiểm hash + test.
 
 ## 2. Trạng thái hệ thống (sự thật từ registry)
@@ -26,14 +26,14 @@
 |---|---|---|---|
 | 1 | Registry v2 + danh mục mọi checkpoint trên đĩa | ✅ XONG | schema v2; 24 model; 160 file .pt đều có tên (21 trong model, 139 trong nhóm) |
 | 2 | Smoke cách ly khỏi slot canonical | ✅ XONG | slot canonical không chứa smoke; 3 checkpoint smoke nằm ở artifacts/checkpoints/smoke/ |
-| 3 | Một engine train (pipeline cũ gom vào legacy/) | ✅ XONG | engine duy nhất là src/; pipeline Kaggle/stage* nằm trong legacy/ (chạy riêng: pytest legacy/tests) |
+| 3 | Một engine train (pipeline Kaggle cũ đã gỡ) | ✅ XONG | engine duy nhất là src/; pipeline Kaggle/stage* cũ đã gỡ khỏi repo (còn trong tag archive/truoc-don-dep-20261201) |
 | 4 | Web tách router/service, inference đi một cửa | ✅ XONG | app.py chỉ mount router; inference chỉ đi qua web/services/model_service.py (cổng web_visible) |
 | 5 | Không hardcode đường dẫn artifact | ⬜ CHƯA | 10 chỗ hardcode đường dẫn artifacts/ (quét AST): ['scripts/demo_show.py:280', 'scripts/demo_show.py:274', 'scripts/demo_show.py:276', 'scripts/demo_show.py:278', 'scripts/demo_show.py:295'] |
 | 6 | Dọn tài liệu mâu thuẫn | ⬜ CHƯA | tài liệu ngoài danh mục: gốc=[] docs=['HUONG_DAN_DEMO_THU_CONG.md'] |
 | 7 | Số liệu trong docs không mâu thuẫn artifact | ✅ XONG | không còn số liệu mâu thuẫn đã biết (97,12, 97.12...) và không ghi tĩnh kết quả test trong README/docs |
 | 8 | Chốt một protocol khoa học cho mỗi thí nghiệm | ✅ XONG | mỗi protocol (scratch GĐ2 cục bộ / bundle mixed pretrained) có mục riêng trong EXPERIMENT_PROTOCOL.md |
 | 9 | Test không ghi đè artifact đang track | ✅ XONG | test không tham chiếu artifacts/checkpoints/metrics (dùng tmp_path) |
-| 10 | Dependency khai báo một nơi (pyproject = requirements) | ✅ XONG | 17 dependency trùng giữa pyproject.toml và requirements.txt; ghim cũ nằm ở legacy/pyproject.toml |
+| 10 | Dependency khai báo một nơi (pyproject = requirements) | ✅ XONG | 17 dependency trùng giữa pyproject.toml và requirements.txt |
 | 11 | Full tests pass trên mã nguồn hiện tại | ⬜ CHƯA | kết quả cũ (2026-11-28T02:39:37) không còn khớp mã nguồn hiện tại — chạy lại --full-gates |
 | 12 | Kiểm chứng provenance & checkpoint canonical | ⛔ BLOCKED | provenance=unverified; lỗi: ['fedavg_checkpoint_missing', 'centralized_checkpoint_missing'] |
 | 13 | Audit leakage theo từng run | ⛔ BLOCKED | chưa có artifacts/release_leakage_audit.json: máy không có dataset để audit split của release |

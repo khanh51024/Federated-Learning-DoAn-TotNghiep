@@ -9,7 +9,6 @@ Hệ thống được tổ chức theo cấu trúc **Monorepo hoàn chỉnh**:
 - **`web/`**: Giao diện điều khiển, giám sát thời gian thực và suy luận song song (FastAPI Backend + giao diện sáng dạng báo cáo: 5 chương, 2 trang demo, phụ lục kỹ thuật).
 - **`tests/`**: Bộ kiểm thử toán học & độ toàn vẹn (`test_fedavg.py`, `test_model.py`, `test_parameters.py`, `test_partition.py`, `test_integration.py` và hàng chục file khác — `ls tests/`). Chạy toàn bộ: `python -m pytest -q`.
 - **`configs/`**: Cấu hình YAML cho phân hoạch dữ liệu (`partition_config.yaml`) — hiện là file duy nhất trong thư mục.
-- **`legacy/`**: Pipeline Kaggle/stage* cũ, notebook, config và test của chúng — chỉ để tra cứu/tái lập lịch sử, chạy riêng ([legacy/README.md](legacy/README.md)).
 - **`docs/`**: Hợp đồng model registry ([docs/MODEL_REGISTRY.md](docs/MODEL_REGISTRY.md)), Runbook vận hành ([docs/RUNBOOK.md](docs/RUNBOOK.md)), Giao thức thực nghiệm ([docs/EXPERIMENT_PROTOCOL.md](docs/EXPERIMENT_PROTOCOL.md)), Sơ đồ kiến trúc Mermaid ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 > **Hướng chính thức (một chiều):** train NGOÀI repo (Kaggle/branch) → bundle + manifest + SHA-256 → `scripts/import_branch_demo.py` kiểm hash → `artifacts/registry.json` → web/báo cáo. Máy dev chỉ CPU, không train; engine trong repo là `src/`. Chi tiết: [docs/MODEL_REGISTRY.md](docs/MODEL_REGISTRY.md).
@@ -142,7 +141,7 @@ Server chỉ aggregate update khi client hợp lệ theo policy hiện tại, đ
 ```text
 Federated-Learning-DoAn-TotNghiep/
 ├── README.md                # Hướng dẫn toàn diện đồ án
-├── requirements.txt         # Sàn phiên bản tối thiểu (>=), không phải lock; legacy/requirements-train.lock là bản ghim của pipeline cũ
+├── requirements.txt         # Sàn phiên bản tối thiểu (>=), không phải lock
 ├── pyproject.toml           # Cấu hình project & tools
 ├── .env.example             # Biến môi trường mẫu
 │
@@ -188,11 +187,6 @@ Federated-Learning-DoAn-TotNghiep/
 │       ├── samples/demo/    # 19 ảnh mẫu có nhãn thật + catalog.json (scripts/build_demo_gallery.py)
 │       ├── fonts/           # Be Vietnam Pro + Source Serif 4 (tiêu đề) + JetBrains Mono, tự host
 │       └── vendor/          # Chart.js 4.4.1 ghim phiên bản
-│
-├── legacy/                  # PIPELINE CŨ (Kaggle/stage*) — chỉ tra cứu, chạy riêng
-│   ├── fl_training/ stage1_compat/ stage2_matched/ stage2_scratch/ experiments/
-│   ├── tests/               # pytest legacy/tests
-│   └── configs/ scripts/ *.ipynb release_manifest_v*.json
 │
 ├── tests/                   # BỘ KIỂM THỬ TOÁN HỌC & ĐỘ TOÀN VẸN (liệt kê một phần — `ls tests/`)
 │   ├── test_fedavg.py       # Kiểm định trọng số toán học FedAvg
